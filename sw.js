@@ -1,6 +1,6 @@
 // Spotane — Service Worker
 // Bump CACHE_VERSION à chaque release pour invalider l'ancien cache.
-const CACHE_VERSION = 'spotane-v596-2026-11-29';
+const CACHE_VERSION = 'spotane-v597-2026-12-01';
 const STATIC_CACHE = `${CACHE_VERSION}-static`;
 const RUNTIME_CACHE = `${CACHE_VERSION}-runtime`;
 
@@ -99,7 +99,14 @@ const PHOTO_PREFIXES = [
    tout cache qui n'est ni de la version courante ni PHOTOS_CACHE. Coût : les ≤ 50 vignettes déjà vues se
    re-téléchargent une fois (≈ 5 Ko chacune, `_200.webp`, aucune transformation d'image). */
 const PHOTOS_CACHE = 'spotane-photos-v2';   // nom STABLE, volontairement sans CACHE_VERSION
-const PHOTOS_MAX = 50;
+/* 📉 BP3 (30/11, chantier bande passante — offre gratuite Supabase = 5 Go de sortie par mois) — 50 → 300.
+   Mesuré le 29/11 (prod v595, _explorations/poids-supabase-2026-11-29/) : une session affiche ≈ 116 photos DIFFÉRENTES
+   (≈ 15 Ko chacune, `_200.webp`), donc 66 d'entre elles sortaient du cache dès le premier jour, et le lendemain ≈ 889 Ko
+   repartaient du réseau Supabase. 300 photos = 7,1 Mo MESURÉS sur le téléphone simulé après une session qui ouvre des
+   fiches (les `_800.webp` des galeries pèsent 60-130 Ko) : DANS l'enveloppe de ≈ 8 Mo choisie par Vincent le 30/07 pour
+   50 photos (elles pesaient alors ≈ 160 Ko pièce). Ne pas monter plus haut sans son avis. Même nom de cache (`spotane-photos-v2`) :
+   les photos déjà gardées par les installés restent, rien n'est re-téléchargé. */
+const PHOTOS_MAX = 300;
 const PHOTO_STORAGE_MARKERS = ['/storage/v1/object/public/', '/storage/v1/render/image/public/'];
 const isSpotPhoto = (url) => PHOTO_STORAGE_MARKERS.some((m) => url.includes(m));
 /* 🧭 chantier 4 (17/10 soir, mesuré en headless) — le gazetier C1 (Storage public `gazetier/`, ≈ 700 Ko) porte le même
@@ -117,10 +124,19 @@ async function purgeGazetierDesPhotos() {
   } catch (e) { /* best-effort */ }
 }
 
+const photosVues = new Set();   // BP3 : photos déjà remises en fin de liste pendant cette vie du SW
 async function photoCacheFirst(req) {
   const cache = await caches.open(PHOTOS_CACHE);
   const hit = await cache.match(req);
-  if (hit) return hit;
+  if (hit) {
+    /* 📉 BP3 (30/11) — éviction « la moins récemment VUE » au lieu de « la plus anciennement ajoutée ». Mesuré en headless :
+       une session qui parcourt Explorer, Mes spots et 10 fiches voit ≈ 270 photos NOUVELLES ; en simple file d'attente, elles
+       poussaient dehors les photos de l'Accueil, revues à CHAQUE ouverture, qui repartaient du réseau le lendemain.
+       `put` sur une clé existante la retire puis la remet en FIN de liste (spec Cache API) : c'est ce qui la protège du ménage
+       de trimPhotos. Une fois par photo et par vie du SW (Set en mémoire), sans attendre : jamais au prix de l'affichage. */
+    if (!photosVues.has(req.url)) { photosVues.add(req.url); cache.put(req, hit.clone()).catch(() => {}); }
+    return hit;
+  }
   /* 📷 28/10 (C05, chasse L1, mesuré en headless : _explorations/c05-explorer-2026-10-28/chasse/sw-404-mesure.json).
      AVANT : `fetch(req)` d'un <img> part en `no-cors` → réponse OPAQUE (status 0), qu'on mettait en cache faute de
      pouvoir lire son statut. Storage répond 400 à un objet absent (variante `_200.webp` pas encore générée…) :
