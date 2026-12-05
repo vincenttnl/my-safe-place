@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="fr" translate="no">
 <head>
-<!-- built 2026-12-04T17:25:57.207Z -->
+<!-- built 2026-12-05T05:30:54.362Z -->
 <meta charset="UTF-8"/>
 <meta name="google" content="notranslate"/><!-- 🌌 R32 · 2e tour (traduction Safari, screen 11 : « Maison », « Mes taches ») : l'app traduit elle-même (fr/en/es) ; le navigateur ne doit jamais retraduire la page -->
 
@@ -760,6 +760,21 @@ try{if(r32On()){const g=L=>L.map(x=>"radial-gradient("+x[2]+"px "+x[2]+"px at "+
   st.setProperty('--r31-bande-img',img);st.setProperty('--r31-bande-taille',tuiles+","+n(3,"100% 100%"));st.setProperty('--r31-bande-rep',n(A+B+C,"repeat")+","+n(3,"no-repeat"));
   st.setProperty('--r31-page-img',img);st.setProperty('--r31-page-taille',tuiles+","+n(3,"100% 100vh"));
   st.setProperty('--r31-page-pos',n(A+B+C,"0 0")+",top,bottom,top");st.setProperty('--r31-page-rep',n(A+B+C,"repeat")+","+n(3,"no-repeat"));}}catch(_){}
+/* 🌌 FNP · FOND « NUIT PROFONDE » (05/12/2026, décision de Vincent sur la page de réglage : dosage 1 « Bleu nuit, noir au dernier quart », 75 / 25 / 70 / 35 ;
+   source : _explorations/fond-nuit-profonde-2026-12-05/). Habillage seul, posé sur R32, uniquement en Sombre (data-r22="1") :
+   un dégradé bleu → presque noir FIXE derrière toute l'appli, SANS étoiles ; l'Accueil, Events, Mes spots et le Profil reposent dessus (plus de bas de page blanc) ;
+   les « hauts nuit » (.r31-bande) deviennent des pastilles de verre qui délimitent le haut de page. Bloc de style « fond-nuit-profonde ».
+   0 = exactement avant : le ciel étoilé « Voie lactée » de R32 est gardé tel quel en secours (option hybride possible plus tard). */
+var FNP_V1=1;
+function fnpOn(){return typeof FNP_V1!=="undefined"&&+FNP_V1===1&&r32On();}
+try{document.documentElement.setAttribute('data-fnp',fnpOn()?"1":"0");}catch(_){}
+var FNP_HALO="radial-gradient(120% 42% at 50% 0%,rgb(28,55,131) 0%,rgba(28,55,131,0) 100%)";
+var FNP_FOND="linear-gradient(180deg,rgb(20,40,101) 0%,rgb(20,40,101) 53%,rgb(14,27,67) 75%,rgb(6,10,25) 100%)";
+try{if(fnpOn()){const st=document.documentElement.style,img=FNP_HALO+","+FNP_FOND;
+  st.setProperty('--fnp-img',img);
+  st.setProperty('--r29-ciel',"linear-gradient(transparent,transparent)");
+  st.setProperty('--r31-bande-img',img);st.setProperty('--r31-bande-taille',"100% 100%,100% 100%");st.setProperty('--r31-bande-rep',"no-repeat,no-repeat");
+  st.setProperty('--r31-page-img',img);st.setProperty('--r31-page-taille',"100% 100vh,100% 100%");st.setProperty('--r31-page-pos',"top,top");st.setProperty('--r31-page-rep',"no-repeat,no-repeat");}}catch(_){}
 /* Livia en 4 moments (livia-moments.json v1, sélection de Vincent du 11/11) : moments à l'heure de Paris ; pools semaine (lun→ven) / week-end (sam, dim) en journée,
    soir : « we-soir » (fête) le vendredi et le samedi, « sem-soir » du dimanche au jeudi ; une image taguée hiver (nov → fév) ou été (mai → sept) ne sort qu'en saison
    (pool vide après filtre → pool complet) ; tirage déterministe, le même pour tout le monde : FNV-1a(date de Paris + clé) % taille, sans répéter la veille
@@ -7206,6 +7221,32 @@ html:root:not(#za):not(#zb) [data-qr-plein] .sd-back.sd-back span{color:#FFFFFF!
 html:root[data-ret1="1"]:not(#za):not(#zb) .r12-att .r12-map{margin-top:12px!important;flex:none!important}
 html:root[data-ret1="1"]:not(#za):not(#zb) .r12-att .r12-ph{margin-top:22px!important}
 html:root[data-ret1="1"]:not(#za):not(#zb) .r12-att .r12-map svg{height:24vh!important;width:auto!important;max-width:100%;display:block;margin:0 auto}}
+</style>
+<style id="fond-nuit-profonde">/* 🌌 FNP · fond « nuit profonde » (05/12/2026) — drapeau FNP_V1, <html data-fnp="1">, Sombre seulement. Habillage seul. */
+html:root[data-fnp="1"][data-r22="1"]{--r30-lueur:var(--fnp-img);--r30-lueur-taille:100% 100vh,100% 100%;--r30-lueur-pos:top,top;--r30-lueur-rep:no-repeat,no-repeat;--fnp-doux:rgba(255,255,255,.72);--fnp-verre:linear-gradient(180deg,rgba(255,255,255,.14),rgba(255,255,255,.06))}
+/* le fond : fixe, une hauteur d'écran, derrière les 4 onglets qui défilent avec la page */
+html:root[data-fnp="1"][data-r22="1"]:not(#fa):not(#fb):is([data-tab="home"],[data-tab="spots"],[data-tab="events"],[data-tab="profile"]) body{background:rgb(6,10,25)!important}
+html:root[data-fnp="1"][data-r22="1"]:not(#fa):not(#fb):is([data-tab="home"],[data-tab="spots"],[data-tab="events"],[data-tab="profile"]) body::before{content:"";position:fixed;left:0;right:0;top:0;height:100vh;height:100lvh;z-index:-1;pointer-events:none;background-image:var(--fnp-img);background-size:100% 100%;background-repeat:no-repeat}
+html:root[data-fnp="1"][data-r22="1"]:not(#fa):not(#fb) :is(.da6-home,.r21-home),html:root[data-fnp="1"][data-r22="1"]:not(#fa):not(#fb) .pf-page.c8pf{background:transparent!important;background-image:none!important}
+/* les hauts nuit délimités : une pastille de verre, un cran plus clair que le fond */
+html:root[data-fnp="1"][data-r22="1"]:not(#fa):not(#fb) .r31-bande{background-color:transparent!important;background-image:linear-gradient(180deg,rgba(120,160,255,.20),rgba(120,160,255,.07))!important;background-size:100% 100%!important;background-repeat:no-repeat!important;box-shadow:inset 0 -1px 0 rgba(255,255,255,.16),0 12px 28px rgba(3,6,18,.32)!important}
+/* Accueil : titres et libellés posés sur le bleu */
+html:root[data-fnp="1"][data-r22="1"]:not(#fa):not(#fb) :is(.da6-home,.r21-home) :is(.hp-sech h3,.hp-selh,.r34-s,.r34-nm){color:#FFFFFF!important}
+html:root[data-fnp="1"][data-r22="1"]:not(#fa):not(#fb) :is(.da6-home,.r21-home) :is(.hp-seeall){color:var(--fnp-doux)!important}
+html:root[data-fnp="1"][data-r22="1"]:not(#fa):not(#fb) :is(.da6-home,.r21-home) :is(.hp-near,.hp-save.pm-ban){background:var(--fnp-verre)!important;color:#FFFFFF!important;border-color:rgba(255,255,255,.16)!important;box-shadow:none!important}
+html:root[data-fnp="1"][data-r22="1"]:not(#fa):not(#fb) :is(.da6-home,.r21-home) .hp-save.pm-ban :is(.a09-ic,.a09-svt,.go){color:#FFFFFF!important;background-color:transparent!important}
+html:root[data-fnp="1"][data-r22="1"]:not(#fa):not(#fb) :is(.da6-home,.r21-home) .hp-cf{background-color:rgba(255,255,255,.08)!important}
+/* Events et Mes spots : les textes gris de bas de liste, les cases vides */
+/* retour de Vincent (05/12) : « 14 villes » en blanc, même trame que les autres titres (point magenta) ; le lime ressort trop sur le bleu → vert plus foncé, façon Spotify */
+html:root[data-fnp="1"][data-r22="1"]{--fnp-vert:#1DB954}
+html:root[data-fnp="1"][data-r22="1"]:not(#fa):not(#fb) :is(.da6-home,.r21-home) .r34-t{color:#FFFFFF!important}
+html:root[data-fnp="1"][data-r22="1"]:not(#fa):not(#fb) :is(.da6-home,.r21-home) .r34-t::before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:#FF006E;margin:0 10px 0 0;vertical-align:.32em}
+html:root[data-fnp="1"][data-r22="1"]:not(#fa):not(#fb) :is(.da6-home,.r21-home) .r34-pill{background:var(--fnp-vert)!important;color:#06140B!important}
+html:root[data-fnp="1"][data-r22="1"]:not(#fa):not(#fb) :is(.da6-home,.r21-home) .r2-hl[data-r2="surligne"]{background:linear-gradient(to bottom,transparent 52%,var(--fnp-vert) 52%,var(--fnp-vert) 92%,transparent 92%)!important}
+html:root[data-fnp="1"][data-r22="1"]:not(#fa):not(#fb) :is(.c6-deja,.c6-credit){color:var(--fnp-doux)!important}
+html:root[data-fnp="1"][data-r22="1"]:not(#fa):not(#fb) .ms-liste :is(.ms-vide,.ms-ajout){background:var(--fnp-verre)!important;border-color:rgba(255,255,255,.16)!important;box-shadow:none!important}
+html:root[data-fnp="1"][data-r22="1"]:not(#fa):not(#fb) .ms-liste :is(.ms-vide,.ms-ajout) .t b{color:#FFFFFF!important}
+html:root[data-fnp="1"][data-r22="1"]:not(#fa):not(#fb) .ms-liste :is(.ms-vide,.ms-ajout) .t :is(span,span b){color:var(--fnp-doux)!important}
 </style>
 <style id="pack-bienvenue">/* 🎁 PACK DE BIENVENUE (20/11) — la feuille hérite du voile et du verre de .pf-sheet (RET1 : le même givre en Clair et en Sombre) ; ici, seulement
    son contenu : grille 2 colonnes de cartes à cocher, textes blancs purs, coche lime (= concret), bouton principal magenta. Tient à 320 px. */
