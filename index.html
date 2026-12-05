@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="fr" translate="no">
 <head>
-<!-- built 2026-12-05T18:31:59.516Z -->
+<!-- built 2026-12-05T19:51:33.914Z -->
 <meta charset="UTF-8"/>
 <meta name="google" content="notranslate"/><!-- 🌌 R32 · 2e tour (traduction Safari, screen 11 : « Maison », « Mes taches ») : l'app traduit elle-même (fr/en/es) ; le navigateur ne doit jamais retraduire la page -->
 
@@ -7306,6 +7306,19 @@ html:root[data-cmp="1"]:not(#ca):not(#cb) .ex-root.r35 .r35-verre{animation:cmpR
 }
 /* Profil en mode Clair (05/12 soir, capture de Vincent) : le prénom était blanc à halo magenta sur fond blanc → bleu nuit, sans halo */
 html:root[data-cmp="1"]:not([data-r22="1"]):not(#ca):not(#cb) .r32-pf3-nom{color:#0F1A3A!important;text-shadow:none!important}
+/* Explorer, netteté (choix de Vincent du 05/12 soir, A·A·A) :
+   ① en Clair, un liseré bleu nuit suit l'arrondi du panneau ; ② la barre d'onglets se détache du panneau dans les deux thèmes (teinte + trait fin) ;
+   ③ catégorie allumée : point NET + anneau fin qui bat, trait net — plus de halo flou fixe ni d'effet néon */
+html:root[data-cmp="1"]:not([data-r22="1"]):not(#ca):not(#cb) .ex-root.r35 :is(.r35-verre,.ex-sheet.r32-e5-f){border-top:2.5px solid #0F1A3A}
+html:root[data-cmp="1"]:not([data-r22="1"]):not(#ca):not(#cb)[data-tab="map"] .bottom-nav .nav-inner{background:#EEF0F6!important;border-top-color:rgba(15,26,58,.10)!important}
+html:root[data-cmp="1"]:not(#ca):not(#cb)[data-r22="1"][data-tab="map"] .bottom-nav .nav-inner{background:#141E48!important;border-top-color:rgba(255,255,255,.10)!important}
+html:root[data-cmp="1"]:not(#ca):not(#cb) .ex-root .r35-m[aria-pressed="true"]:not(#r35){text-shadow:none}
+html:root[data-cmp="1"]:not(#ca):not(#cb) .ex-root .r35-m::after{box-shadow:none}
+html:root[data-cmp="1"]:not(#ca):not(#cb) .ex-root .r35-m .r35-pt{position:relative;box-shadow:none!important}
+html:root[data-cmp="1"]:not(#ca):not(#cb) .ex-root .r35-m[aria-pressed="true"] .r35-pt{transform:scale(1.25)}
+html:root[data-cmp="1"]:not(#ca):not(#cb) .ex-root .r35-m[aria-pressed="true"] .r35-pt::before{content:"";position:absolute;inset:-1px;border-radius:50%;border:1.5px solid var(--cmp-c);animation:cmpBat 1.6s ease-out infinite}
+@keyframes cmpBat{0%{transform:scale(1);opacity:.9}70%,100%{transform:scale(2.5);opacity:0}}
+@media (prefers-reduced-motion:reduce){html:root[data-cmp="1"]:not(#ca):not(#cb) .ex-root .r35-m[aria-pressed="true"] .r35-pt::before{animation:none;opacity:0}}
 /* Mes spots : le titre, la bulle des onglets et la liste se rapprochent */
 html:root[data-cmp="1"]:not(#ca):not(#cb) .c7ms .c7-tt{padding-top:0!important}
 html:root[data-cmp="1"]:not(#ca):not(#cb) .c7ms .c7-bz{padding-top:4px!important;padding-bottom:6px!important}
