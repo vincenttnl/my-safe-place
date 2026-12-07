@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="fr" translate="no">
 <head>
-<!-- built 2026-12-06T23:34:16.535Z -->
+<!-- built 2026-12-06T23:59:19.042Z -->
 <meta charset="UTF-8"/>
 <meta name="google" content="notranslate"/><!-- 🌌 R32 · 2e tour (traduction Safari, screen 11 : « Maison », « Mes taches ») : l'app traduit elle-même (fr/en/es) ; le navigateur ne doit jamais retraduire la page -->
 
@@ -7270,6 +7270,12 @@ html:root[data-fnp="1"][data-r22="1"]:not(#fa):not(#fb) .c7ms .c7-grille .c7-lc.
 /* 06/12 : un nom de liste long (« Restos coup de cœur ») passe sur 2 lignes au lieu d'être coupé */
 .c7ms .c7-grille .c7-lc>b{white-space:normal;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;text-wrap:balance}
 .c7ms .c7-grille{align-items:stretch}
+/* 07/12 (Vincent, test iPhone v610 n° 5) : recherche d'Explorer en Sombre — le mot trouvé en magenta franc (plus de rose pâle), la ligne du dessous lisible (blanc doux au lieu du gris), et un appui qui fonce la ligne au lieu de la blanchir */
+html:root[data-r22="1"]:not(#fa):not(#fb) .r33-page .rr-l .rr-n mark{color:#FF006E!important}
+html:root[data-r22="1"]:not(#fa):not(#fb) .r33-page .rr-l .rr-m:not(.r5-ferme){color:rgba(255,255,255,.78)!important}
+html:root[data-r22="1"]:not(#fa):not(#fb) .r33-page .rr-l .rr-m.r5-ferme{color:#FF7A7A!important}
+html:root[data-r22="1"]:not(#fa):not(#fb) .r33-page .rr-l .rr-d{color:rgba(255,255,255,.6)!important}
+html:root[data-r22="1"]:not(#fa):not(#fb) .r33-page .rr-l:active{background:rgba(255,255,255,.12)!important}
 </style>
 <style id="retouches-compact">/* 📐 CMP · retouches du 05/12 — drapeau CMP_V1, <html data-cmp="1">. */
 /* Accueil : chaque section porte son propre écart (20 px au-dessus du titre), le contenu finit au ras de la section ; titre → photos = « Choisie par Spot 105 » */
