@@ -1,6 +1,6 @@
 // Spotane — Service Worker
 // Bump CACHE_VERSION à chaque release pour invalider l'ancien cache.
-const CACHE_VERSION = 'spotane-v612-2026-12-06';
+const CACHE_VERSION = 'spotane-v613-2026-12-07';
 const STATIC_CACHE = `${CACHE_VERSION}-static`;
 const RUNTIME_CACHE = `${CACHE_VERSION}-runtime`;
 
@@ -125,7 +125,20 @@ async function purgeGazetierDesPhotos() {
 }
 
 const photosVues = new Set();   // BP3 : photos déjà remises en fin de liste pendant cette vie du SW
-async function photoCacheFirst(req) {
+/* 📸 PHL (07/12, test iPhone v610 : photos « au moins 5 secondes ») — trois freins retirés, sans changer ce qui est gardé ni combien :
+   1. la photo est RENDUE à l'écran dès que le réseau répond ; son rangement en cache se fait à côté (avant : on attendait la fin de
+      l'écriture, donc le téléchargement complet + le disque, avant de donner le moindre octet à l'<img>) ;
+   2. le ménage (liste des 300 clés) ne tourne plus à CHAQUE photo neuve mais une fois, 3 s après la dernière (≈ 80 photos neuves à
+      l'ouverture = 80 listages concurrents du cache, lents sur iPhone) ;
+   3. la requête refaite ici en `cors` perdait la priorité demandée par la page (fetchpriority de la 1re photo d'une fiche) : la grande
+      photo qu'on vient de toucher (`_600.webp` : fiche et tap d'Explorer) repasse devant, les photos de villes transformées à la volée derrière. */
+let menagePhotosT = null;
+function planifierMenagePhotos() {
+  if (menagePhotosT) return;
+  menagePhotosT = setTimeout(async () => { menagePhotosT = null; try { await trimPhotos(await caches.open(PHOTOS_CACHE)); } catch (e) { /* best-effort */ } }, 3000);
+}
+const prioPhoto = (url) => (/_600\.webp(\?|$)/.test(url) ? 'high' : url.includes('/storage/v1/render/image/') ? 'low' : 'auto');
+async function photoCacheFirst(req, event) {
   const cache = await caches.open(PHOTOS_CACHE);
   const hit = await cache.match(req);
   if (hit) {
@@ -150,15 +163,15 @@ async function photoCacheFirst(req) {
   let fresh;
   try {
     const accept = req.headers.get('Accept');
-    fresh = await fetch(req.url, { mode: 'cors', credentials: 'omit', headers: accept ? { Accept: accept } : {} });
+    fresh = await fetch(req.url, { mode: 'cors', credentials: 'omit', headers: accept ? { Accept: accept } : {}, priority: prioPhoto(req.url) });
   } catch (e) {
     // Hors réseau et pas en cache : cette seconde tentative échoue aussi et l'erreur passe, comme avant.
     // Le front a son repli (fond de catégorie depuis la v347), il n'affichera pas un bloc blanc.
     return fetch(req);
   }
   if (fresh && fresh.status === 200 && fresh.type !== 'opaque') {
-    await cache.put(req, fresh.clone());
-    trimPhotos(cache);   // sans await : ne pas retarder l'affichage pour du menage
+    const rangement = cache.put(req, fresh.clone()).then(planifierMenagePhotos).catch(() => {});   // à côté : jamais au prix de l'affichage
+    try { if (event) event.waitUntil(rangement); } catch (e) { /* événement déjà clos : le rangement continue quand même */ }
   }
   return fresh;
 }
@@ -242,7 +255,7 @@ self.addEventListener('fetch', (event) => {
 
   // 📷 Photos du catalogue : cache dedie, plafonne, qui SURVIT aux mises a jour du SW.
   if (isSpotPhoto(url)) {
-    event.respondWith(photoCacheFirst(req));
+    event.respondWith(photoCacheFirst(req, event));
     return;
   }
 
