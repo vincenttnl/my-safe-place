@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="fr" translate="no">
 <head>
-<!-- built 2026-12-07T08:19:18.196Z -->
+<!-- built 2026-12-09T10:19:08.133Z -->
 <meta charset="UTF-8"/>
 <meta name="google" content="notranslate"/><!-- 🌌 R32 · 2e tour (traduction Safari, screen 11 : « Maison », « Mes taches ») : l'app traduit elle-même (fr/en/es) ; le navigateur ne doit jamais retraduire la page -->
 
@@ -792,6 +792,32 @@ var PHL_V1=1;
 function phlOn(){return typeof PHL_V1!=="undefined"&&+PHL_V1===1;}
 function rchOn(){return typeof RCH_V1!=="undefined"&&+RCH_V1===1&&cmpOn();}
 try{document.documentElement.setAttribute('data-cmp',cmpOn()?"1":"0");}catch(_){}
+/* 🔍 AUD · LOT AUDITS (08/12/2026, récap validé par Vincent : _explorations/recap-audits-2026-12-08/page/ ; décisions : _explorations/lot-audits-2026-12-08/DECISIONS.md ;
+   rapport : _explorations/lot-audits-2026-12-08/RAPPORT-lot.md) — drapeau AUD_V1, <html data-aud="1">, posé sur CMP. Il coupe les 6 changements de COMPORTEMENT du lot :
+   D9 (rail « Ouvert à côté de toi » : ce qui ferme dans moins de 30 min passe en fin de rail avec « Ferme bientôt », ce qui est déjà fermé sort),
+   D10 + N6 (« Livia te propose » : seulement des lieux ouverts ce soir, jamais une chaîne), O1 (Events : plus de soirée commencée depuis plus de 8 h sans heure de fin),
+   D11 (le compteur Events d'Explorer compte les soirées, comme l'onglet Events), et la lecture des horaires de D10 (les jours écrits entre parenthèses, « 0h-5h (jeu-sam) »,
+   ne valent plus 7 jours sur 7 : le Bus Palladium n'est plus proposé un lundi à 3 h 30). D2 : AUCUN changement (prémisse fausse, Google reste prioritaire).
+   AJUSTEMENTS (Vincent, 08/12 au soir) — trois comportements de plus sous le même drapeau : Q4 (« Ton premier spot ? » ouvre Explorer sur TOUS les spots),
+   Q7 (les chaînes sortent de toutes les vitrines de l'Accueil — Spot du jour, stories des villes, Choisie, Pépites, rail de catégorie, pépite des heures mortes —
+   et ne restent que dans le rail « Ouvert à côté de toi » et dans Explorer), point 6 (à l'heure exacte de fermeture, c'est fermé : fiche, filtres et rail d'accord).
+   L'habillage et les textes du lot sont posés directement sur le dessin CMP (data-cmp="1"). 0 = ces comportements exactement comme en v613. */
+var AUD_V1=1;
+function audOn(){return typeof AUD_V1!=="undefined"&&+AUD_V1===1&&cmpOn();}
+try{document.documentElement.setAttribute('data-aud',audOn()?"1":"0");}catch(_){}
+/* 📋 LST_V2 (08/12/2026 au soir, « Je valide l'ensemble : oui » de Vincent) — LISTES v2, détail et plan : _explorations/listes-v2-2026-12-08/DECISIONS.md.
+   Drapeau LST_V2, <html data-lst="1">, posé sur CMP (même convention qu'AUD_V1). Session A :
+   D  · listes de départ = « À tester » + « Mes QG » ; la « Restos coup de cœur » créée par l'appli, vide et jamais touchée, sort (après la synchro du compte) ;
+   R3 · les rangées de Mes spots et de l'écran d'une liste sur 3 lignes (nom · adresse · ● métro), en verre : le verre des cartes de l'Accueil SANS flou
+        (variante B du Néoniste), gris perle en Clair ;
+   L  · l'écran d'une liste devient une page à part façon playlist : en-tête A2 (petite couverture, titre + crayon), pastille de visibilité, 3 ronds neutres
+        sans mot (Épingler · Partager · Supprimer → feuille de confirmation), rangées avec le ✕ ET le glisser vers la gauche, liste vide E ;
+   N  · une seule feuille « Nouvelle liste » / « Modifier la liste » : emoji libre + nom, couverture (un de tes spots, ou une photo du téléphone réduite à
+        ~50 Ko et gardée SUR le téléphone, clé myplace_list_covers_v1 jamais synchronisée), visibilité.
+   0 = exactement la v613 + le lot des audits (aucune fonction retirée : ListFormModal, l'écran r32 d'une liste et ses boutons restent intacts au drapeau 0). */
+var LST_V2=1;
+function lstOn(){return typeof LST_V2!=="undefined"&&+LST_V2===1&&cmpOn();}
+try{document.documentElement.setAttribute('data-lst',lstOn()?"1":"0");}catch(_){}
 /* Livia en 4 moments (livia-moments.json v1, sélection de Vincent du 11/11) : moments à l'heure de Paris ; pools semaine (lun→ven) / week-end (sam, dim) en journée,
    soir : « we-soir » (fête) le vendredi et le samedi, « sem-soir » du dimanche au jeudi ; une image taguée hiver (nov → fév) ou été (mai → sept) ne sort qu'en saison
    (pool vide après filtre → pool complet) ; tirage déterministe, le même pour tout le monde : FNV-1a(date de Paris + clé) % taille, sans répéter la veille
@@ -7443,6 +7469,403 @@ html:root[data-pq="1"] .pq-j:not(:disabled):active{background:rgba(255,255,255,.
 /* les toasts passent SOUS la feuille tant qu'elle est ouverte (sinon le toast d'un ajout masque « Un autre jour » quand on rouvre dans les 4 s) */
 html:root[data-pq="1"]:has(.pf-sheet-ov[data-pf-sheet="pour-quand"]) .toast-stack{display:none}
 </style>
+<style id="lot-audits">/* 🔍 LOT AUDITS (08/12/2026, récap validé par Vincent) — l'habillage du lot, posé sur le dessin CMP (data-cmp="1") ; les 6 changements de comportement
+   sont sous le drapeau AUD_V1 (data-aud). Décisions : _explorations/lot-audits-2026-12-08/DECISIONS.md · rapport : RAPPORT-lot.md (même dossier). */
+/* ── ACCUEIL ── */
+/* D1 · H3 · R2 : « Livia te propose » sur une ligne, la pastille réglage ronde (style iOS) en haut à droite ; zone de toucher 44 px */
+html:root[data-cmp="1"]:not(#ca):not(#cb) .r21-idee .aud-idee-t{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 0 10px}
+html:root[data-cmp="1"]:not(#ca):not(#cb) .r21-idee .aud-idee-t h2{flex:1 1 auto;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.05;margin:0}
+.aud-reg{flex:none;position:relative;width:36px;height:36px;margin:0 -2px 0 auto;padding:0;border:0;border-radius:999px;background:rgba(255,255,255,.16);color:#FFFFFF;display:grid;place-items:center;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.aud-reg::after{content:"";position:absolute;inset:-4px;border-radius:999px}
+.aud-reg svg{display:block;pointer-events:none}
+.aud-reg:focus-visible{outline:2px solid #FFFFFF;outline-offset:2px}
+/* H4 : « Invite tes potes » tout en bas de l'Accueil */
+.aud-inv-bas{padding:22px 20px 6px}
+/* H6 : cartes « Ouvert à côté de toi » sans point de couleur, distance en blanc */
+html:root[data-cmp="1"]:not(#ca):not(#cb) [data-hp-rail="open"] .hp-rc .hp-rc-t em:first-of-type::before{content:none!important;display:none!important}
+html:root[data-cmp="1"]:not(#ca):not(#cb) [data-hp-rail="open"] .hp-rc .a09-lime{color:#FFFFFF!important}
+/* G2 : un seul signe devant les titres (le point magenta) — plus de point vert derrière « Ouvert à côté de toi » */
+html:root[data-cmp="1"]:not(#ca):not(#cb) .hp-dotg{display:none!important}
+/* G2 « partout » (ajustement du 08/12, soir) — « 14 villes » en mode Clair : le point magenta devant le titre, comme en Bleu nuit (même dessin que les
+   règles FNP + CMP du Bleu nuit : rond de 8 px, 9 px avant le texte, centré sur la ligne). Le Bleu nuit garde ses propres règles, inchangées. */
+html:root[data-cmp="1"]:not([data-r22="1"]):not(#ca):not(#cb) :is(.da6-home,.r21-home) .r34-t{display:inline-flex;align-items:center;gap:9px}
+html:root[data-cmp="1"]:not([data-r22="1"]):not(#ca):not(#cb) :is(.da6-home,.r21-home) .r34-t::before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:#FF006E;margin:0;flex:none}
+/* … et le titre lui-même en bleu nuit (#0F1A3A, la couleur des autres titres de section en Clair) au lieu du magenta : seul le point reste magenta (coordinateur, 08/12 soir) */
+html:root[data-cmp="1"][data-r22="0"]:not(#ca):not(#cb) :is(.da6-home,.r21-home) .r34-t{color:#0F1A3A}
+/* Q1 · N2 (ajustement du 08/12, soir ; option C de la question 1 = A + B) — PETIT ÉCRAN SEULEMENT (moins de 390 px de large : iPhone SE et mini, Android étroits ; rien ne change en 390 px — iPhone 12 à 14 —, 393 px et au-delà ; même seuil que les titres R4).
+   Sur iPhone SE (375 × 667), la 1re carte du rail « Ouvert à côté de toi » commençait à y = 618, pile au bord de la barre d'onglets.
+   A · les deux espaces de la question 1 sont resserrés : carte Livia → « Livia te propose » 16 → 8 px ; « Livia te propose » → rail 30 → 14 px
+       (marge basse de l'idée 12 → 4, haut du rail 18 → 10), et la nuit finit 10 px sous l'idée au lieu de 18 (sinon le titre du rail colle au bord du panneau).
+   B · la bulle « T'as envie de quoi ? » tient sur une ligne (17,5 → 15 px : 133 px de texte pour 140 px de place en 375 ; en anglais, la phrase, bien plus
+       longue, reste sur deux lignes). Les cartes elles-mêmes (Livia, idée) ne changent pas. */
+@media (max-width:389px){
+html:root[data-cmp="1"]:not(#ca):not(#cb) .r21-home .r32-lu ~ .da6-wid{margin-top:8px}
+html:root[data-cmp="1"]:not(#ca):not(#cb) .r21-home .r32-lu ~ .da6-wid:last-child{margin-bottom:4px}
+html:root[data-cmp="1"]:not(#ca):not(#cb) .r21-home .r31-bande-acc{--aud-n2-marge:10px}
+html:root[data-cmp="1"]:not(#ca):not(#cb) :is(.da6-home,.r21-home) div:has(>.r31-bande-acc)+div{padding-top:10px!important}
+html:root[data-cmp="1"]:not(#ca):not(#cb) .r21-home .r32-lu .r31-bulle-t{font-size:15px}
+}
+/* G1 : la bannière « Installe l'appli » sans 📲 — la colonne de l'icône tombe à zéro (le texte reprend la place) */
+html:root[data-cmp="1"]:not(#ca):not(#cb) .hp-save.pm-ban[data-hp="installer"]{grid-template-columns:0 minmax(0,1fr) 36px!important;column-gap:0!important;padding-left:20px!important}
+html:root[data-cmp="1"]:not(#ca):not(#cb) .hp-save.pm-ban[data-hp="installer"] :is(.a09-svt,.go){padding-right:12px}
+/* H10 : plus de « 01 / 05 » · G4 : plus de « Voir › » sur les grandes cartes (Choisie par Spot 105 ET Spot du jour : toute la carte s'ouvre au toucher).
+   Au clavier et à VoiceOver, la carte elle-même devient le bouton (« Voir — nom · 1 / 5 ») : audCarteBouton() */
+html:root[data-cmp="1"]:not(#ca):not(#cb) .hp-sel .hp-num,
+html:root[data-cmp="1"]:not(#ca):not(#cb) .hp-cf .hp-voir{display:none!important}
+html:root[data-cmp="1"]:not(#ca):not(#cb) .hp-cf[role="button"]:focus-visible{outline:2px solid #FFFFFF;outline-offset:3px}
+/* ── EXPLORER ── */
+/* C4 : le compteur de la recherche — chiffre bleu nuit (lisible sur la pastille claire), le point reste magenta */
+html:root[data-cmp="1"]:not(#ca):not(#cb) .ex-root .r35-champ .cmp-nb b{color:#0F1A3A!important}
+/* C5 · C6 : le correctif de la v612 (recherche en Bleu nuit) ne touchait que l'ancienne page Recherche ; la recherche vit dans le grand panneau depuis la v613.
+   Même habillage ici : ligne du dessous en blanc 70 %, « Fermé » en rouge clair, mot trouvé en magenta franc, chevron et appui comme en v612. */
+html:root[data-cmp="1"][data-r22="1"]:not(#ca):not(#cb) [data-ex="liste"] .rr .rr-l .rr-m:not(.r5-ferme),
+html:root[data-cmp="1"][data-r22="1"]:not(#ca):not(#cb) [data-ex="liste"] .rr .rr-t span{color:rgba(255,255,255,.7)!important}
+html:root[data-cmp="1"][data-r22="1"]:not(#ca):not(#cb) [data-ex="liste"] .rr .rr-l .rr-m.r5-ferme{color:#FF7A7A!important}
+html:root[data-cmp="1"][data-r22="1"]:not(#ca):not(#cb) [data-ex="liste"] .rr .rr-l .rr-n mark{color:#FF006E!important}
+html:root[data-cmp="1"][data-r22="1"]:not(#ca):not(#cb) [data-ex="liste"] .rr .rr-l .rr-d{color:rgba(255,255,255,.6)!important}
+html:root[data-cmp="1"][data-r22="1"]:not(#ca):not(#cb) [data-ex="liste"] .rr .rr-l:active{background:rgba(255,255,255,.12)!important}
+/* O10 : « Demander à Livia : « rooftop » » passe à la ligne au lieu de couper le mot tapé */
+html:root[data-cmp="1"]:not(#ca):not(#cb) .rr-ia b{white-space:normal!important;overflow:visible!important;text-overflow:clip!important;overflow-wrap:anywhere}
+html:root[data-cmp="1"]:not(#ca):not(#cb) .rr-ic svg{display:block}
+/* X1 (Vincent, option A) : le crédit de la carte en petit texte gris, sans pilule blanche, EN BAS À GAUCHE de la carte visible — posé juste au-dessus de la
+   feuille, à la hauteur du bouton « Me localiser » (en face, à droite), donc toujours affiché. Remplace B6 (en haut à gauche) sous CMP. */
+html:root[data-cmp="1"]:not(#ca):not(#cb) .ex-root.r16 .leaflet-container .leaflet-bottom.leaflet-left{top:auto!important;bottom:calc(var(--r16-bas,0px) + 2px)!important}
+html:root[data-cmp="1"]:not(#ca):not(#cb) .ex-root .leaflet-container .leaflet-control-attribution.msp-attr{background:transparent!important;box-shadow:none!important;border:0!important;color:rgba(255,255,255,.55)!important;font-size:9px!important;font-weight:500!important;padding:0 2px!important}
+html:root[data-cmp="1"]:not(#ca):not(#cb) .ex-root .leaflet-container .leaflet-control-attribution.msp-attr a{color:inherit!important;font-weight:500!important}
+html:root[data-cmp="1"]:not([data-r22="1"]):not(#ca):not(#cb) .ex-root .leaflet-container .leaflet-control-attribution.msp-attr{color:rgba(17,17,20,.5)!important}
+/* X3 : « Tout effacer » (Affiner, Genres) n'apparaît que quand un filtre est actif — la place reste réservée, le titre ne bouge pas */
+html:root[data-cmp="1"]:not(#ca):not(#cb) :is([data-ex="affiner-tout"],[data-c6="genres-effacer"]):disabled{visibility:hidden!important}
+/* O9 : « Idées Spot 105 » tient sur une ligne ; c'est la légende de droite (« dans l'esprit de … ») qui cède */
+html:root[data-cmp="1"]:not(#ca):not(#cb) .rr .rr-t b{flex:none!important;white-space:nowrap}
+html:root[data-cmp="1"]:not(#ca):not(#cb) .rr .rr-t span{flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;text-align:right}
+/* ── FICHE SPOT ── */
+/* G3 · D12 : un seul bouton fort — « Y aller » plein (blanc sur magenta, Inter, sans capitales) ; Ajouter et Partager en icônes rondes (nom lu par VoiceOver) */
+html:root[data-cmp="1"]:not(#ca):not(#cb) .sd-sheet.f1.da4 .f1-acts.r4-acts{display:flex!important;grid-template-columns:none!important;align-items:center;gap:10px!important}
+html:root[data-cmp="1"]:not(#ca):not(#cb) .sd-sheet.f1.da4 .f1-acts.r4-acts .f1-act[data-sd-act]{height:48px!important;min-height:48px!important;box-sizing:border-box}
+html:root[data-cmp="1"]:not(#ca):not(#cb) .sd-sheet.f1.da4 .f1-acts.r4-acts .f1-act[data-sd-act="go"]{flex:1 1 auto!important;min-width:0!important;border-radius:999px!important;background:#FF006E!important;box-shadow:0 6px 18px rgba(255,0,110,.28)!important;font:700 17px/1 var(--font-body)!important;text-transform:none!important;letter-spacing:0!important;gap:8px}
+html:root[data-cmp="1"]:not(#ca):not(#cb) .sd-sheet.f1.da4 .f1-acts.r4-acts .f1-act[data-sd-act="go"],
+html:root[data-cmp="1"]:not(#ca):not(#cb) .sd-sheet.f1.da4 .f1-acts.r4-acts .f1-act[data-sd-act="go"] *{color:#FFFFFF!important;-webkit-text-fill-color:#FFFFFF!important}
+html:root[data-cmp="1"]:not(#ca):not(#cb) .sd-sheet.f1.da4 .f1-acts.r4-acts .f1-act:is([data-sd-act="ajouter"],[data-sd-act="share"]){flex:none!important;width:48px!important;min-width:48px!important;padding:0!important;border-radius:999px!important;font-size:0!important;gap:0!important;display:grid!important;place-items:center}
+html:root[data-cmp="1"]:not(#ca):not(#cb) .sd-sheet.f1.da4 .f1-acts.r4-acts .f1-act:is([data-sd-act="ajouter"],[data-sd-act="share"])>svg{width:22px!important;height:22px!important;margin:0!important}
+html:root[data-cmp="1"]:not(#ca):not(#cb) .sd-sheet.f1.da4 .f1-acts.r4-acts .f1-act:is([data-sd-act="ajouter"],[data-sd-act="share"]) :is(.r7-coeur-lb,.aud-lb){display:none!important}
+/* Y · « Y aller » en BLANC GIVRÉ (variante B du Néoniste, choisie par Vincent le 08/12 au soir) : même pilule de 48 px, seule la matière change.
+   Fiche spot seulement : la fiche event garde ses 3 boutons écrits (Q10). Bleu nuit = verre dépoli blanc, texte blanc ; Clair = verre gris, texte bleu nuit (valeurs des rendus du Néoniste).
+   Garde-fou : une fiche restée sombre hors Bleu nuit (data-theme="dark", drapeau R22 à 0) prend le verre blanc, jamais le texte bleu nuit sur fond noir */
+/* Y · Vincent 09/12 : givré du 08/12 partout, jamais magenta. Les deux règles ci-dessous couvrent tous les états réels : <html data-r22> est toujours posé
+   à "1" ou "0" (tête du script, r22Clair attrape les erreurs de localStorage), donc le plein magenta de G3 · D12 ne ressort jamais. La capture magenta
+   du Contrôleur (Petit Vendôme fermé, lundi 16 h, 08/12 18 h 22) datait d'avant ce givré (posé vers 19 h 40) ; même fiche en phase 3 (09/12) : givrée. */
+html:root[data-cmp="1"]:is([data-r22="1"],[data-theme="dark"]):not(#ca):not(#cb) .sd-sheet.f1.da4 .f1-acts.r4-acts .f1-act[data-sd-act="go"]{background:linear-gradient(180deg,rgba(255,255,255,.30),rgba(255,255,255,.16))!important;-webkit-backdrop-filter:blur(24px) saturate(1.5);backdrop-filter:blur(24px) saturate(1.5);box-shadow:inset 0 1px 0 rgba(255,255,255,.55),inset 0 0 0 1px rgba(255,255,255,.26),0 8px 22px rgba(0,0,0,.25)!important}
+html:root[data-cmp="1"][data-r22="0"]:not([data-theme="dark"]):not(#ca):not(#cb) .sd-sheet.f1.da4 .f1-acts.r4-acts .f1-act[data-sd-act="go"]{background:linear-gradient(180deg,rgba(15,26,58,.10),rgba(15,26,58,.05))!important;-webkit-backdrop-filter:blur(24px) saturate(1.5);backdrop-filter:blur(24px) saturate(1.5);box-shadow:inset 0 1px 0 #FFFFFF,inset 0 0 0 1px rgba(15,26,58,.12),0 6px 16px rgba(15,26,58,.10)!important}
+html:root[data-cmp="1"][data-r22="0"]:not([data-theme="dark"]):not(#ca):not(#cb) .sd-sheet.f1.da4 .f1-acts.r4-acts .f1-act[data-sd-act="go"],
+html:root[data-cmp="1"][data-r22="0"]:not([data-theme="dark"]):not(#ca):not(#cb) .sd-sheet.f1.da4 .f1-acts.r4-acts .f1-act[data-sd-act="go"] *{color:#0F1A3A!important;-webkit-text-fill-color:#0F1A3A!important}
+/* S2 : la phrase en gras seule, « Lire la suite › » dessous à droite */
+html:root[data-cmp="1"]:not(#ca):not(#cb) .aud-dc .r32-dc-lire.aud-dc-lire{position:static!important;display:block!important;margin:6px 0 0 auto!important;text-align:right}
+/* N8 : le point entre BEFORE et AFTER est fixe (plus de clignotement sans fin) */
+html:root[data-cmp="1"]:not(#ca):not(#cb) .ba-pt{animation:none!important}
+/* C7 : l'adresse longue sur 2 lignes ; si elle les prend, la ligne du dessous s'efface */
+html:root[data-cmp="1"]:not(#ca):not(#cb) .sd-sheet .da4-adr>b{white-space:normal!important;overflow:hidden;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;text-overflow:clip}
+html:root[data-cmp="1"]:not(#ca):not(#cb) .sd-sheet .da4-adr[data-aud-2l="1"]>span{display:none!important}
+html:root[data-cmp="1"]:not(#ca):not(#cb) .sd-sheet .da4-adr[data-aud-2l="1"]>b{line-height:19px!important}/* C7 : rien ne bouge (cellule 42 px comme une adresse courte) */
+/* G1 : les pictos à trait de la fiche */
+html:root[data-cmp="1"]:not(#ca):not(#cb) .sd-sheet .da4-ic>svg{display:block;width:18px;height:18px}
+/* ── EVENTS ── */
+/* V1 : plus de point sous les jours · D7 : « Ce soir » un cran plus petit, dans sa seule case */
+html:root[data-cmp="1"]:not(#ca):not(#cb) [data-c6="jours"] .c6-j>i{display:none!important}
+html:root[data-cmp="1"]:not(#ca):not(#cb) [data-c6="jours"] .c6-j:first-child>small{font-size:10.5px!important;letter-spacing:-.02em!important;white-space:nowrap}
+/* V2 : plus de point magenta devant le prix des cartes */
+html:root[data-cmp="1"]:not(#ca):not(#cb) .c6ev .c6-t .r32-ev-px::before{content:none!important;display:none!important}
+/* C8 : l'heure écrite en encre presque noire sous le titre (invisible sur le bleu nuit) est retirée */
+html:root[data-cmp="1"]:not(#ca):not(#cb) .c6-row [data-r3="heure"]{display:none!important}
+/* N7 : étiquettes des affiches à fond uni (plus de verre givré), genre sans lueur · O4 : le lieu sur 2 lignes s'il le faut, un peu plus petit */
+html:root[data-cmp="1"]:not(#ca):not(#cb) .r31-ev-pills .r31-ev-lieu{background:#0F1A3A!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;box-shadow:none!important;text-shadow:none!important;
+  white-space:normal!important;display:-webkit-box!important;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;font-size:13px!important;line-height:1.05!important;padding:4px 7px 3px!important}
+html:root[data-cmp="1"]:not(#ca):not(#cb) .r31-ev-pills[data-aud-long="1"]{flex-wrap:wrap;row-gap:4px}
+html:root[data-cmp="1"]:not(#ca):not(#cb) .r31-ev-pills[data-aud-long="1"] .r31-ev-lieu{font-size:12px!important;line-height:1.1!important}
+html:root[data-cmp="1"]:not(#ca):not(#cb) .r31-ev-pills .r31-ev-gen{background:#0F1A3A!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;box-shadow:none!important;text-shadow:none!important;filter:none!important}
+/* V3 : « Ce soir · 23h55 → 6h · 13,35 – 226,05 € » peut passer sur 2 lignes ; le lieu descend dessous au lieu d'être coupé */
+html:root[data-cmp="1"]:not(#ca):not(#cb) .r32-evl{flex-wrap:wrap;row-gap:4px}
+html:root[data-cmp="1"]:not(#ca):not(#cb) .r32-evl .r24-kick{flex:0 1 auto;min-width:0;white-space:normal}
+html:root[data-cmp="1"]:not(#ca):not(#cb) .r32-evl .r24-kick .aud-nw{white-space:nowrap}
+/* ── MES SPOTS ── */
+/* M1 : vide (ni spot ni liste) → plus de barre ; une seule carte : « Ton premier spot ? » puis « Ajouter un spot › » */
+html:root[data-cmp="1"]:not(#ca):not(#cb) .c7-bz[data-aud-vide="1"]{display:none!important}
+html:root[data-cmp="1"]:not(#ca):not(#cb) .ms-liste .aud-ms-vide{flex-direction:column;align-items:stretch;gap:0;padding:0;cursor:default;overflow:hidden}
+html:root[data-cmp="1"]:not(#ca):not(#cb) .aud-ms-vide>button{display:flex;align-items:center;gap:12px;width:100%;margin:0;border:0;background:none;color:inherit;text-align:left;font:inherit;cursor:pointer;box-sizing:border-box}
+html:root[data-cmp="1"]:not(#ca):not(#cb) .aud-ms-vide>.aud-ms-v{min-height:64px;padding:12px 16px}
+html:root[data-cmp="1"]:not(#ca):not(#cb) .aud-ms-vide>.aud-ms-a{justify-content:space-between;min-height:48px;padding:0 16px;border-top:1px solid rgba(255,255,255,.14);font:600 15px/1.2 var(--font-body);color:#FFFFFF}
+html:root[data-cmp="1"]:not(#ca):not(#cb) .aud-ms-vide>.aud-ms-a .aud-fl{color:#FF006E;font-size:20px;line-height:1}
+html:root[data-cmp="1"][data-r22="0"]:not(#ca):not(#cb) .aud-ms-vide>.aud-ms-a{border-top-color:rgba(15,26,58,.1);color:#0F1A3A}
+/* G2 : un seul signe devant les titres (le point magenta) : l'épingle après « Mes spots » s'efface */
+html:root[data-cmp="1"]:not(#ca):not(#cb) .c7ms [data-r30="ms-pin"]{display:none!important}
+/* C9 : « Pas dans la liste ? Saisis-le à la main » (et les autres liens de la feuille) : texte blanc, flèche magenta (Bleu nuit) */
+html:root[data-cmp="1"][data-r22="1"]:not(#ca):not(#cb) .c15-lien{color:#FFFFFF!important}
+html:root[data-cmp="1"][data-r22="1"]:not(#ca):not(#cb) .c15-lien>span[aria-hidden="true"]{color:#FF006E!important}
+html:root[data-cmp="1"]:not(#ca):not(#cb) .ms-liste .aud-ms-vide .aud-ms-v .t b{color:#FFFFFF!important}
+html:root[data-cmp="1"][data-r22="0"]:not(#ca):not(#cb) .ms-liste .aud-ms-vide .aud-ms-v .t b{color:#0F1A3A!important}
+html:root[data-cmp="1"]:not(#ca):not(#cb) .c15-th>svg{width:20px;height:20px;color:#3A3A44}
+/* ── PROFIL ── */
+/* P1 : une seule carte brille, MAX ; « Dis-le à Vincent » reprend le verre des autres groupes */
+html:root[data-cmp="1"]:not(#ca):not(#cb) .pf-grp.r32-pf-dis{box-shadow:var(--m-glace-ombre)!important}
+html:root[data-cmp="1"][data-r22="0"]:not(#ca):not(#cb) .pf-page.c8pf .pf-grp.r32-pf-dis{box-shadow:inset 0 0 0 1px #E4E4EA!important}
+/* P2 : les sous-titres qui répètent le titre (« Explorer et fiches », « Exporter une copie de tes spots », « Comptage anonyme ») quittent l'écran
+   (le titre de la ligne dit déjà tout). « bloquées », « Rien n'est compté » et « Sauvegarde, corbeille, mode discret » informent : ils restent. */
+html:root[data-cmp="1"]:not(#ca):not(#cb) .pf-page :is([data-r22="app-sous"],i[data-aud="redite"]){display:none!important}
+/* O3 : la phrase de « Toi » entière (2 lignes s'il le faut), le 0/5 à droite comme le nombre de « Mes amis » */
+html:root[data-cmp="1"]:not(#ca):not(#cb) .pf-page [data-pf="toi"] [data-pf="toi-sous"]{white-space:normal!important;overflow:visible!important;text-overflow:clip!important;display:block!important;-webkit-line-clamp:unset!important}
+html:root[data-cmp="1"]:not(#ca):not(#cb) .pf-page [data-pf="toi"] [data-aud="toi-n"]{flex:none;margin-left:8px;white-space:nowrap}
+/* C10 : « à l'année » en blanc sur le bouton magenta (il était rose pâle) */
+html:root[data-cmp="1"]:not(#ca):not(#cb):not(#cc) .r32-duo-o .r32-o-an small{color:#FFFFFF!important}
+/* C11 : pastille « ici » sur la photo de la ville : fond blanc, texte bleu nuit */
+html:root[data-cmp="1"]:not(#ca):not(#cb) .cpg-app .cpg-badge{background:#FFFFFF!important;color:#0F1A3A!important}
+/* T1 : la story sans « 1 / 10 » à l'écran (les 10 barres le disent) ; pour VoiceOver, les barres deviennent une barre de progression « 1 / 10 » */
+html:root[data-cmp="1"]:not(#ca):not(#cb) [data-r34="compte"]{display:none!important}
+/* G1 : les emojis posés sur les photos des villes (Choisis ta ville) s'effacent */
+html:root[data-cmp="1"]:not(#ca):not(#cb) .cpg-em{display:none!important}
+/* ── MODE CLAIR (data-r22="0") ── */
+/* C16 : sur Events et Mes spots, la bande sous l'heure prend le bleu nuit de l'en-tête (même dégradé, même échelle) au lieu du gris clair */
+html:root[data-cmp="1"][data-r22="0"][data-tab="events"]:not(#ca):not(#cb) [data-msp-statusbar]{background-color:rgb(20,40,101)!important;background-image:var(--r31-bande-img)!important;background-size:100% var(--aud-bh-r31-bande-ev,293px),100% var(--aud-bh-r31-bande-ev,293px)!important;background-repeat:no-repeat!important;background-position:top center!important}
+html:root[data-cmp="1"][data-r22="0"][data-tab="spots"]:not(#ca):not(#cb) [data-msp-statusbar]{background-color:rgb(20,40,101)!important;background-image:var(--r31-bande-img)!important;background-size:100% var(--aud-bh-r31-bande-ms,147px),100% var(--aud-bh-r31-bande-ms,147px)!important;background-repeat:no-repeat!important;background-position:top center!important}
+/* C12 : « Ajouter une liste » lisible (texte bleu nuit sur le carré blanc) */
+html:root[data-cmp="1"][data-r22="0"]:not(#ca):not(#cb) .c7-add b{color:#0F1A3A!important}
+html:root[data-cmp="1"][data-r22="0"]:not(#ca):not(#cb) .c7-add small{color:rgba(15,26,58,.6)!important}
+/* C13 : « Choisis ta ville » en bleu nuit, et son bouton retour visible */
+html:root[data-cmp="1"][data-r22="0"]:not(#ca):not(#cb) [data-pf="ville-picker"] [data-aud="ville-t"]{color:#0F1A3A!important}
+html:root[data-cmp="1"][data-r22="0"]:not(#ca):not(#cb) [data-pf="ville-picker"] .sd-back{color:#0F1A3A!important;background:#FFFFFF!important;box-shadow:inset 0 0 0 1px rgba(15,26,58,.14)!important}
+html:root[data-cmp="1"][data-r22="0"]:not(#ca):not(#cb) [data-pf="ville-picker"] .sd-back.sd-back::before{color:#0F1A3A!important}
+/* C14 : la phrase de « Mon compte » (feuille sombre) en blanc à 70 % */
+html:root[data-cmp="1"][data-r22="0"]:not(#ca):not(#cb) [data-r1="compte-s"]{color:rgba(255,255,255,.7)!important}
+/* C15 : catégories éteintes d'Explorer plus foncées (#6B6B73 au lieu de #8E8E99) */
+html:root[data-cmp="1"][data-r22="0"]:not(#ca):not(#cb) .r35-m[aria-pressed="false"]{color:#6B6B73!important}
+/* ── D6 · O5 : zones de toucher de 44 px pour les petits boutons, SANS changer le dessin (pseudo-éléments invisibles, aucune boîte ne bouge) ── */
+/* Accueil : envoi de Livia (38 → 44), micro (38 → 44, il garde 1 px d'écart avec l'envoi), cloche des nouveautés (40 → 44) */
+html:root[data-cmp="1"]:not(#ca):not(#cb) [data-hb="envoi"]::after{content:"";position:absolute;inset:-3px}
+html:root[data-cmp="1"]:not(#ca):not(#cb) [data-hb="micro"]::before{content:"";position:absolute;inset:-3px}
+html:root[data-cmp="1"]:not(#ca):not(#cb) [data-hp="cloche"]::before{content:"";position:absolute;inset:-2px}
+/* Story : la croix (40 → 45 ; elle n'était pas positionnée : la zone est ancrée sur elle) */
+html:root[data-cmp="1"]:not(#ca):not(#cb) [data-r34="fermer"]{position:relative}
+html:root[data-cmp="1"]:not(#ca):not(#cb) [data-r34="fermer"]::before{content:"";position:absolute;inset:-4px}/* -4 px depuis l'intérieur du filet de 1,5 px : 45 px */
+/* Explorer : la poignée (la rangée des puces recouvre son bas : sa zone utile passe de 18 à 32 px, vers le haut).
+   Pas plus haut : le bouton « Me localiser » est posé 16 px au-dessus du panneau, la zone lui volerait son bas (mesuré). */
+html:root[data-cmp="1"]:not(#ca):not(#cb) [data-r35="poignee"]{position:relative}
+html:root[data-cmp="1"]:not(#ca):not(#cb) [data-r35="poignee"]::before{content:"";position:absolute;left:0;right:0;top:-14px;bottom:0}
+/* Explorer : puces « Ouvert » / « Events » et Réglages : jusqu'au bord de leur rangée (32 → 38 utiles : la rangée défile en largeur, elle coupe au-delà) */
+html:root[data-cmp="1"]:not(#ca):not(#cb) .r35-p::after{content:"";position:absolute;left:0;right:0;top:-8px;bottom:-3px}
+html:root[data-cmp="1"]:not(#ca):not(#cb) .ex5-reg::after{top:-8px;bottom:-3px;left:-9px;right:-3px}
+/* Explorer : catégories (33 → 46, vers le bas jusqu'au champ ; ::before, car ::after dessine le soulignement de la catégorie choisie) */
+html:root[data-cmp="1"]:not(#ca):not(#cb) .ex-root .r35-m::before{content:"";position:absolute;left:0;right:0;top:-5px;bottom:-8px}
+/* D5 : le dernier mot de la bulle et son « ? » restent ensemble */
+html:root[data-cmp="1"]:not(#ca):not(#cb) .r31-bulle-t .aud-nw{white-space:nowrap}
+</style>
+<style id="listes-v2">
+/* ═══ 📋 LST_V2 (08/12/2026, « Je valide l'ensemble : oui » de Vincent) — LISTES v2, session A. Plan : _explorations/listes-v2-2026-12-08/DECISIONS.md.
+   Tout est sous html[data-lst="1"] : au drapeau 0, aucune de ces règles ne s'applique.
+   Variables : Bleu nuit par défaut ; Clair = data-r22="0" hors thème sombre (même garde-fou que Y : une surface restée sombre ne prend jamais l'encre du Clair).
+   R3 = B (tour 3, Vincent) : le verre des cartes de l'Accueil, SANS flou, sur 3 lignes ; gris perle en Clair — valeurs reprises du banc du Néoniste (cap3.mjs). */
+html:root[data-lst="1"]{
+  --lv2-rg-fond:var(--m-glace);
+  --lv2-rg-in:inset 0 1px 0 rgba(235,245,255,.70),inset 0 0 0 1px rgba(190,215,255,.30),inset 0 -8px 16px rgba(120,160,255,.10);
+  --lv2-rg-out:0 10px 30px rgba(4,10,40,.35);
+  --lv2-rg-sous:#14275F;
+  --lv2-t1:#FFFFFF;--lv2-t2:rgba(255,255,255,.74);
+  --lv2-rond:var(--m-glace);--lv2-rond-c:rgba(255,255,255,.10);--lv2-rond-ombre:var(--m-glace-ombre);--lv2-rond-tx:#FFFFFF;
+  --lv2-pill:var(--m-brume);--lv2-pill-c:rgba(15,26,58,.35);--lv2-pill-ombre:var(--m-brume-ombre);
+  --lv2-x:var(--m-brume);--lv2-x-ombre:var(--m-brume-ombre);--lv2-x-tx:#FFFFFF;
+  --lv2-mg-tx:#FF6FAF;
+  --lv2-tuile:rgba(255,255,255,.10);--lv2-tuile-tx:#FFFFFF;--lv2-anneau:#18234D;
+  --lv2-panneau:linear-gradient(180deg,rgba(150,180,255,.22),rgba(110,140,230,.14));--lv2-panneau-c:rgba(20,36,92,.92);--lv2-panneau-ombre:inset 0 1px 0 rgba(235,245,255,.35),inset 0 0 0 1px rgba(190,215,255,.22),0 16px 36px rgba(4,10,40,.45);
+  --lv2-sep:rgba(255,255,255,.12);--lv2-on:rgba(255,255,255,.08);
+  --lv2-bulle:linear-gradient(180deg,rgba(255,255,255,.16),rgba(255,255,255,.08));--lv2-bulle-c:transparent;--lv2-bulle-bord:rgba(255,255,255,.22);
+}
+html:root[data-lst="1"][data-r22="0"]:not([data-theme="dark"]){
+  --lv2-rg-fond:linear-gradient(180deg,rgba(242,245,252,.97),rgba(233,237,247,.90));
+  --lv2-rg-in:inset 0 1px 0 rgba(255,255,255,.95),inset 0 0 0 1px rgba(40,80,200,.08);
+  --lv2-rg-out:0 4px 12px rgba(15,26,58,.05);
+  --lv2-rg-sous:#FFFFFF;
+  --lv2-t1:#0F1A3A;--lv2-t2:#5A6480;
+  --lv2-rond:none;--lv2-rond-c:#EEEEEE;--lv2-rond-ombre:none;--lv2-rond-tx:#0F1A3A;
+  --lv2-pill:none;--lv2-pill-c:#EEEEEE;--lv2-pill-ombre:none;
+  --lv2-x:rgba(15,26,58,.06);--lv2-x-ombre:none;--lv2-x-tx:#0F1A3A;
+  --lv2-mg-tx:#D6005C;
+  --lv2-tuile:#EEEEEE;--lv2-tuile-tx:#0F1A3A;--lv2-anneau:#F7F7F7;
+  --lv2-panneau:none;--lv2-panneau-c:#F4F5F9;--lv2-panneau-ombre:inset 0 0 0 1px rgba(15,26,58,.06),0 12px 30px rgba(15,26,58,.12);
+  --lv2-sep:rgba(15,26,58,.08);--lv2-on:#FFFFFF;
+  --lv2-bulle:none;--lv2-bulle-c:#EEF2FF;--lv2-bulle-bord:rgba(40,80,200,.10);
+}
+/* R3 · B — les rangées sur 3 lignes en verre : Mes spots ET la page d'une liste. Le verre est sur .ms-rg-in (la partie qui glisse) ; l'ombre portée sur .ms-rg (fixe, elle n'est
+   pas rognée par son overflow) ; pendant le glisser, MsRangee pose data-lv2-gl="1" → un fond opaque SOUS le verre cache le « Retirer » rouge. */
+html:root[data-lst="1"]:not(#la):not(#lb) .c7ms .ms-liste{margin-top:30px!important}/* la 1re rangée à 24 px sous la bulle (image validée : 25 px) ; elle la touchait */
+html:root[data-lst="1"]:not(#la):not(#lb) .c7ms .ms-liste .ms-rg{margin:0 16px 10px!important;border-radius:20px!important;background:none!important;background-color:transparent!important;box-shadow:var(--lv2-rg-out)!important;overflow:hidden!important}
+html:root[data-lst="1"]:not(#la):not(#lb) .c7ms .ms-liste .ms-rg-in{background-image:var(--lv2-rg-fond)!important;background-color:transparent!important;background-size:100% 100%!important;box-shadow:var(--lv2-rg-in)!important;border-radius:20px!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+html:root[data-lst="1"]:not(#la):not(#lb) .c7ms .ms-liste .ms-rg[data-lv2-gl="1"] .ms-rg-in{background-color:var(--lv2-rg-sous)!important}
+html:root[data-lst="1"]:not(#la):not(#lb) .c7ms .ms-liste .ms-rg-fond{border-radius:20px;background:#D70015!important}/* « Retirer » révélé par le glisser : blanc sur le rouge iOS #FF3B30 = 3,55:1 (texte 14 px) → le rouge iOS « contraste élevé » #D70015 = 5,38:1, comme la feuille Supprimer */
+html:root[data-lst="1"]:not(#la):not(#lb) .c7ms .ms-liste .sp-row{height:87px!important;padding:0 16px!important;gap:14px!important;background:none!important;color:var(--lv2-t1)!important}
+html:root[data-lst="1"]:not(#la):not(#lb) .c7ms .ms-liste .sp-row::before{display:none!important}
+html:root[data-lst="1"]:not(#la):not(#lb) .c7ms .ms-liste .sp-row>img,html:root[data-lst="1"]:not(#la):not(#lb) .c7ms .ms-liste .sp-row>.sp-row-ph{width:76px!important;height:76px!important;border-radius:20px!important}
+html:root[data-lst="1"]:not(#la):not(#lb) .c7ms .ms-liste .sp-row-t b{font:700 17px/26.35px var(--font-body)!important;letter-spacing:normal!important;color:var(--lv2-t1)!important}
+html:root[data-lst="1"]:not(#la):not(#lb) .c7ms .ms-liste .sp-row-t small{font:400 13px/18.85px var(--font-body)!important;color:var(--lv2-t2)!important;margin-top:0!important}
+html:root[data-lst="1"]:not(#la):not(#lb) .c7ms .ms-liste .sp-row-t .sp-od{width:9px!important;height:9px!important;margin-right:6px!important}
+html:root[data-lst="1"][data-r22="0"]:not([data-theme="dark"]):not(#la):not(#lb) .c7ms .ms-liste .sp-row-t .sp-od:not(.o){background:#B9BFCC!important}
+html:root[data-lst="1"][data-r22="0"]:not([data-theme="dark"]):not(#la):not(#lb) .c7ms .ms-liste .sp-chk:not(.on){border-color:rgba(15,26,58,.35)!important}
+html:root[data-lst="1"][data-r22="0"]:not([data-theme="dark"]):not(#la):not(#lb) .c7ms .ms-liste .sp-chk.on{background:#0F1A3A!important;border-color:#0F1A3A!important;color:#FFFFFF!important}
+/* Grille de Listes : le badge « partagée » en picto au trait (plus de 🤝) */
+html:root[data-lst="1"]:not(#la):not(#lb) .c7ms .c7-badge svg{display:block;color:#0F1A3A}
+/* L + A2 — la page d'une liste, à part : ‹ · couverture + titre (Bebas) + crayon · « N spots · épinglée… » · pastille + 3 ronds neutres sans mot (pas de magenta) */
+html:root[data-lst="1"]:not(#la):not(#lb) .lv2-ld{padding:calc(8px + env(safe-area-inset-top,0px)) 0 0;color:var(--lv2-t1)}
+html:root[data-lst="1"]:not(#la):not(#lb) .lv2-ld-ret{display:flex;padding:0 16px;margin:0 0 12px}
+html:root[data-lst="1"]:not(#la):not(#lb) :is(.lv2-ld,.lv2-f) .sd-back.sd-back{width:40px!important;height:40px!important;min-width:40px!important;min-height:40px!important;flex:none}
+html:root[data-lst="1"][data-r22="0"]:not([data-theme="dark"]):not(#la):not(#lb) :is(.lv2-ld,.lv2-f) .sd-back.sd-back{background:#EEEEEE!important;background-image:none!important;box-shadow:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;border:0!important;color:#0F1A3A!important}
+html:root[data-lst="1"][data-r22="0"]:not([data-theme="dark"]):not(#la):not(#lb) :is(.lv2-ld,.lv2-f) .sd-back.sd-back::before{color:#0F1A3A!important}
+html:root[data-lst="1"]:not(#la):not(#lb) .lv2-ld-h{display:flex;align-items:center;gap:15px;padding:0 16px;margin:0 0 14px}
+html:root[data-lst="1"]:not(#la):not(#lb) .lv2-ld-couv{flex:none;width:76px;height:76px;border-radius:16px;overflow:hidden;display:grid;gap:2px;grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr;background:var(--lv2-tuile)}
+html:root[data-lst="1"]:not(#la):not(#lb) .lv2-ld-couv img{display:block;width:100%;height:100%;min-width:0;min-height:0;object-fit:cover}
+html:root[data-lst="1"]:not(#la):not(#lb) .lv2-ld-couv:is(.n0,.n1){grid-template-columns:1fr;grid-template-rows:1fr}
+html:root[data-lst="1"]:not(#la):not(#lb) .lv2-ld-couv.n2{grid-template-rows:1fr}
+html:root[data-lst="1"]:not(#la):not(#lb) .lv2-ld-couv.n3 img:first-child{grid-row:1 / span 2}
+html:root[data-lst="1"]:not(#la):not(#lb) .lv2-ld-couv .e{display:grid;place-items:center;font-size:34px;line-height:1}
+html:root[data-lst="1"]:not(#la):not(#lb) .lv2-ld-tt{flex:1;min-width:0}
+html:root[data-lst="1"]:not(#la):not(#lb) .lv2-ld-l1{display:flex;align-items:center;gap:9px;min-width:0}
+html:root[data-lst="1"]:not(#la):not(#lb) .lv2-ld-em{flex:none;font-size:24px;line-height:1}
+html:root[data-lst="1"]:not(#la):not(#lb) .lv2-ld-nom{margin:0;min-width:0;padding-top:3px;font:400 32px/1.05 "Bebas Neue",Impact,"Arial Narrow",sans-serif;letter-spacing:.02em;color:var(--lv2-t1)!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+html:root[data-lst="1"]:not(#la):not(#lb) .lv2-ld-crayon{position:relative;flex:none;width:26px;height:26px;padding:0;border:0;background:none;display:grid;place-items:center;cursor:pointer;color:var(--lv2-t2)}
+html:root[data-lst="1"]:not(#la):not(#lb) .lv2-ld-crayon::after{content:"";position:absolute;inset:-9px}
+html:root[data-lst="1"]:not(#la):not(#lb) .lv2-ld-n{margin-top:5px;font:400 14px/1.35 var(--font-body);color:var(--lv2-t2)}
+html:root[data-lst="1"]:not(#la):not(#lb) .lv2-ld-act{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:0 16px;margin:0 0 12px}
+html:root[data-lst="1"]:not(#la):not(#lb) .lv2-esp{flex:1}
+html:root[data-lst="1"]:not(#la):not(#lb) .lv2-pill{position:relative;height:36px;padding:0 13px 0 14px;border:0;border-radius:999px;display:inline-flex;align-items:center;gap:8px;cursor:pointer;font:600 15px/1 var(--font-body);background-image:var(--lv2-pill);background-color:var(--lv2-pill-c);box-shadow:var(--lv2-pill-ombre);color:var(--lv2-t1)}
+html:root[data-lst="1"]:not(#la):not(#lb) .lv2-pill::after{content:"";position:absolute;left:0;right:0;top:-4px;bottom:-4px}
+html:root[data-lst="1"]:not(#la):not(#lb) .lv2-pill svg{flex:none}
+html:root[data-lst="1"]:not(#la):not(#lb) .lv2-pill>svg:last-child{transition:transform .2s var(--ease,ease)}
+html:root[data-lst="1"]:not(#la):not(#lb) .lv2-pill.ouv>svg:last-child{transform:rotate(180deg)}
+html:root[data-lst="1"]:not(#la):not(#lb) .lv2-rond{position:relative;flex:none;width:40px;height:40px;padding:0;border:0;border-radius:999px;display:grid;place-items:center;cursor:pointer;background-image:var(--lv2-rond);background-color:var(--lv2-rond-c);box-shadow:var(--lv2-rond-ombre);color:var(--lv2-rond-tx)}
+html:root[data-lst="1"]:not(#la):not(#lb) .lv2-rond::after{content:"";position:absolute;inset:-4px;border-radius:999px}
+html:root[data-lst="1"]:not(#la):not(#lb) .lv2-ld .lv2-rond[data-r6="lv-suppr"]{color:var(--lv2-rond-tx)!important}
+html:root[data-lst="1"][data-r22="1"]:not(#la):not(#lb) :is([data-ms-feuille=lv2-sup],[data-ms-feuille=lv2-quit]) .ms-sb.red{background:#D70015!important}/* Bleu nuit : le rouge à 88 % des feuilles donnait 4,35:1 sous le blanc ; le rouge plein du Clair (5,4:1) *//* la règle R6 (rouge) ne vise plus que l'ancien bouton : le rond reste neutre, le rouge est dans la feuille de confirmation */
+/* La pastille déplie ses choix SOUS sa rangée (pleine largeur) : icône ronde · titre · une ligne d'explication · ✓ */
+html:root[data-lst="1"]:not(#la):not(#lb) .lv2-vis-m{order:10;flex:0 0 100%;margin-top:4px;scroll-margin-bottom:96px;border-radius:22px;overflow:hidden;background-image:var(--lv2-panneau);background-color:var(--lv2-panneau-c);box-shadow:var(--lv2-panneau-ombre)}
+html:root[data-lst="1"]:not(#la):not(#lb) .lv2-vis-o{display:flex;align-items:center;gap:14px;width:100%;min-height:64px;box-sizing:border-box;padding:11px 16px;border:0;border-radius:0;background:none;text-align:left;cursor:pointer;color:var(--lv2-t1);font-family:var(--font-body)}
+html:root[data-lst="1"]:not(#la):not(#lb) .lv2-vis-o+.lv2-vis-o{box-shadow:inset 0 1px 0 var(--lv2-sep)}
+html:root[data-lst="1"]:not(#la):not(#lb) .lv2-vis-o.on{background:var(--lv2-on)}
+html:root[data-lst="1"]:not(#la):not(#lb) .lv2-vis-o .ic{flex:none;width:40px;height:40px;border-radius:999px;display:grid;place-items:center;background:var(--lv2-tuile);color:var(--lv2-t1)}
+html:root[data-lst="1"]:not(#la):not(#lb) .lv2-vis-o .t{flex:1;min-width:0}
+html:root[data-lst="1"]:not(#la):not(#lb) .lv2-vis-o b{display:block;font:600 17px/1.3 var(--font-body);color:var(--lv2-t1)}
+html:root[data-lst="1"]:not(#la):not(#lb) .lv2-vis-o small{display:block;margin-top:1px;font:400 14px/1.35 var(--font-body);color:var(--lv2-t2)}
+html:root[data-lst="1"]:not(#la):not(#lb) .lv2-vis-o .ok{flex:none;display:grid;color:var(--lv2-t1)}
+/* Les rangées d'une liste : celles de Mes spots (R3 · B), plus le ✕ en haut à droite (zone de tap 44 px) */
+html:root[data-lst="1"]:not(#la):not(#lb) .c7ms .lv2-ld .ms-liste{margin-top:0!important;padding-top:0}
+html:root[data-lst="1"]:not(#la):not(#lb) .lv2-ld .ms-liste .sp-row-t b{padding-right:34px}
+html:root[data-lst="1"]:not(#la):not(#lb) .lv2-x{position:absolute;top:10px;right:10px;z-index:3;width:30px;height:30px;padding:0;border:0;border-radius:999px;display:grid;place-items:center;cursor:pointer;background:var(--lv2-x);box-shadow:var(--lv2-x-ombre);color:var(--lv2-x-tx)}
+html:root[data-lst="1"]:not(#la):not(#lb) .lv2-x::after{content:"";position:absolute;inset:-7px;border-radius:999px}
+/* E — la liste vide : Livia + sa bulle, puis tes spots en rail (un tap = ajouté) ; sans aucun spot : « Ajoute un spot » (Explorer) */
+html:root[data-lst="1"]:not(#la):not(#lb) .lv2-vide{padding:2px 0 0}
+html:root[data-lst="1"]:not(#la):not(#lb) .lv2-lv{display:flex;align-items:flex-start;gap:10px;padding:0 16px;margin:0 0 14px}
+html:root[data-lst="1"]:not(#la):not(#lb) .lv2-av{flex:none;display:block;width:40px;height:40px;margin-top:4px}
+html:root[data-lst="1"]:not(#la):not(#lb) .lv2-av .r31-lv{width:40px!important;height:40px!important;border-radius:12px}
+html:root[data-lst="1"]:not(#la):not(#lb) .lv2-av .r31-lv.r32-b6{background:none!important}/* le pin détouré, sans le cadre ciel (image validée) */
+html:root[data-lst="1"]:not(#la):not(#lb) .lv2-av .r31-lv[data-r31-etat=repli]{background:#FF006E!important;color:#FFFFFF;font-size:18px;line-height:1}/* sans image (hors ligne, pas encore en cache) : le repli ✦ des autres Livia (pastille magenta, étoile blanche) — sinon une étoile sombre sur la carte bleu nuit */
+html:root[data-lst="1"]:not(#la):not(#lb) .lv2-bulle{flex:1;min-width:0;margin:0;padding:11px 15px;border-radius:20px;font:500 16px/1.45 var(--font-body);color:var(--lv2-t1);background-image:var(--lv2-bulle);background-color:var(--lv2-bulle-c);box-shadow:inset 0 0 0 1px var(--lv2-bulle-bord)}
+html:root[data-lst="1"]:not(#la):not(#lb) .lv2-rail{display:flex;gap:10px;overflow-x:auto;padding:0 16px 8px;scroll-padding:0 16px;scroll-snap-type:x proximity;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+html:root[data-lst="1"]:not(#la):not(#lb) .lv2-rail::-webkit-scrollbar{display:none}
+html:root[data-lst="1"]:not(#la):not(#lb) .lv2-pc{flex:none;width:96px;padding:0;border:0;background:none;text-align:left;cursor:pointer;scroll-snap-align:start;color:var(--lv2-t1);font-family:var(--font-body)}
+html:root[data-lst="1"]:not(#la):not(#lb) .lv2-pc-ph{display:grid;place-items:center;width:96px;height:96px;border-radius:16px;overflow:hidden;background:var(--lv2-tuile);font-size:30px}
+html:root[data-lst="1"]:not(#la):not(#lb) .lv2-pc-ph img{display:block;width:100%;height:100%;object-fit:cover}
+html:root[data-lst="1"]:not(#la):not(#lb) .lv2-pc b{display:block;margin-top:7px;font:600 14px/1.3 var(--font-body);color:var(--lv2-t1);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+html:root[data-lst="1"]:not(#la):not(#lb) .lv2-pc-a{display:flex;align-items:center;gap:4px;margin-top:3px;font:600 14px/1.3 var(--font-body);color:var(--lv2-mg-tx)}
+html:root[data-lst="1"]:not(#la):not(#lb) .lv2-cta{display:block;margin:0 16px 0 66px;height:48px;padding:0 22px;border:0;border-radius:999px;background:#FF006E;color:#FFFFFF;font:700 19px/1 var(--font-body);cursor:pointer;box-shadow:0 8px 22px rgba(255,0,110,.28)}
+/* N — la feuille « Nouvelle liste » / « Modifier la liste » : la coquille d'avant (.modal-center .modal-box), calée au-dessus du clavier */
+html:root[data-lst="1"]:not(#la):not(#lb) .lv2-f{padding:20px 20px 22px!important;color:var(--lv2-t1)}
+html:root[data-lst="1"][data-r22="0"]:not([data-theme="dark"]):not(#la):not(#lb) .lv2-f{background:#F7F7F7!important}
+html:root[data-lst="1"]:not(#la):not(#lb) .lv2-f-h{display:flex;align-items:center;gap:8px;margin:0 0 16px}
+html:root[data-lst="1"]:not(#la):not(#lb) .lv2-f-h h2{flex:1;min-width:0;margin:0;text-align:center;font:700 20px/1.2 var(--font-body);letter-spacing:-.01em;color:var(--lv2-t1)!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+html:root[data-lst="1"]:not(#la):not(#lb) .lv2-f-cp{flex:none;width:40px}
+html:root[data-lst="1"]:not(#la):not(#lb) .lv2-f-l1{display:flex;align-items:center;gap:10px;margin:0 0 18px}
+html:root[data-lst="1"]:not(#la):not(#lb) .lv2-f-em{position:relative;flex:none;width:56px;height:56px}
+html:root[data-lst="1"]:not(#la):not(#lb) .lv2-f-em input{display:block;width:56px!important;height:56px!important;box-sizing:border-box;margin:0;padding:0!important;border:0!important;border-radius:18px!important;text-align:center;font:400 28px/56px var(--font-body)!important;background:var(--lv2-tuile)!important;color:var(--lv2-tuile-tx)!important;caret-color:transparent;outline:none;cursor:pointer;-webkit-appearance:none;appearance:none}
+html:root[data-lst="1"]:not(#la):not(#lb) .lv2-f-em input:focus-visible{box-shadow:0 0 0 2px #FF006E!important}
+html:root[data-lst="1"]:not(#la):not(#lb) .lv2-f-em-b{position:absolute;right:-5px;bottom:-5px;width:22px;height:22px;border-radius:999px;display:grid;place-items:center;background:#FF006E;color:#FFFFFF;box-shadow:0 0 0 2px var(--lv2-anneau);pointer-events:none}
+html:root[data-lst="1"]:not(#la):not(#lb) .lv2-f-nom{flex:1;min-width:0;height:56px!important;box-sizing:border-box;margin:0;padding:0 18px!important;border:0!important;border-radius:18px!important;background:var(--lv2-tuile)!important;color:var(--lv2-tuile-tx)!important;font:600 17px var(--font-body)!important;caret-color:#FF006E;outline:none;-webkit-appearance:none;appearance:none}
+html:root[data-lst="1"]:not(#la):not(#lb) .lv2-f-nom::placeholder{color:var(--lv2-t2)!important;opacity:1}
+html:root[data-lst="1"]:not(#la):not(#lb) .lv2-f-nom:focus-visible{box-shadow:inset 0 0 0 2px rgba(255,0,110,.55)!important}
+html:root[data-lst="1"]:not(#la):not(#lb) .lv2-f-k{margin:0 0 8px;font:600 12.5px/1.2 var(--font-body);letter-spacing:.08em;text-transform:uppercase;color:var(--lv2-t2)}
+html:root[data-lst="1"]:not(#la):not(#lb) .lv2-f-couvs{display:flex;gap:8px;overflow-x:auto;margin:0 -20px;padding:2px 20px 4px;scroll-padding:0 20px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+html:root[data-lst="1"]:not(#la):not(#lb) .lv2-f-couvs::-webkit-scrollbar{display:none}
+html:root[data-lst="1"]:not(#la):not(#lb) .lv2-f-c{position:relative;flex:none;width:72px;height:72px;padding:0;border:0;border-radius:16px;overflow:hidden;background:var(--lv2-tuile);cursor:pointer;box-shadow:none}
+html:root[data-lst="1"]:not(#la):not(#lb) .lv2-f-c img{display:block;width:100%;height:100%;object-fit:cover}
+html:root[data-lst="1"]:not(#la):not(#lb) .lv2-f-c.on::after{content:"";position:absolute;inset:0;border-radius:16px;box-shadow:inset 0 0 0 3px #FF006E;pointer-events:none}
+html:root[data-lst="1"]:not(#la):not(#lb) .lv2-f-tel{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;color:var(--lv2-tuile-tx);font:600 13px/1.1 var(--font-body)}
+html:root[data-lst="1"]:not(#la):not(#lb) .lv2-f-tel input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;background:transparent!important;border:0!important;box-shadow:none!important}/* invisible, mais la règle générale des champs lui donnait un fond gris clair (#EEEEEE) : compté comme « fond blanc » par R32 14t */
+html:root[data-lst="1"]:not(#la):not(#lb) .lv2-f-tel.occ{opacity:.55}
+html:root[data-lst="1"]:not(#la):not(#lb) .lv2-f-aide{margin:8px 0 14px;font:400 13.5px/1.4 var(--font-body);color:var(--lv2-t2)}
+html:root[data-lst="1"]:not(#la):not(#lb) .lv2-f-vis{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:0 0 16px}
+html:root[data-lst="1"]:not(#la):not(#lb) .lv2-f-ok{display:block;width:100%;height:52px;border:0;border-radius:999px;background:#FF006E;color:#FFFFFF;font:700 19px/1 var(--font-body);cursor:pointer;box-shadow:0 8px 22px rgba(255,0,110,.30)}
+html:root[data-lst="1"]:not(#la):not(#lb) .lv2-f-ok:disabled{background:var(--lv2-tuile);color:var(--lv2-t2);box-shadow:none;cursor:default}
+/* ═══ Session B (09/12) ═══
+   S2 — la pastille « Mes soirées » : le verre de la barre (même matière : --m-glace, son flou, son ombre), dans la nuit du haut de Mes spots ;
+   la nuit reste nuit en Clair (image validée messpots-clair) : texte blanc dans les deux thèmes. Le compteur en blanc à 74 % (comme « 20 spots · 4 listes »). */
+html:root[data-lst="1"]:not(#la):not(#lb) .c7ms .lv2-so-z{position:relative;z-index:1;display:flex;padding:8px 16px 0;margin:0}
+html:root[data-lst="1"]:not(#la):not(#lb) .c7ms .lv2-so{display:inline-flex;align-items:center;gap:8px;height:38px;max-width:100%;box-sizing:border-box;padding:0 12px 0 14px;border:0;border-radius:999px;cursor:pointer;
+  background:var(--m-glace);-webkit-backdrop-filter:var(--m-glace-flou);backdrop-filter:var(--m-glace-flou);box-shadow:var(--m-glace-ombre);color:#FFFFFF;font:600 15px/1 var(--font-body);-webkit-tap-highlight-color:transparent}
+html:root[data-lst="1"]:not(#la):not(#lb) .c7ms .lv2-so::after{content:"";position:absolute;left:0;right:0;top:-3px;bottom:-3px}
+html:root[data-lst="1"]:not(#la):not(#lb) .c7ms .lv2-so .ic,html:root[data-lst="1"]:not(#la):not(#lb) .c7ms .lv2-so .ch{flex:none;display:grid;place-items:center;color:#FFFFFF}
+html:root[data-lst="1"]:not(#la):not(#lb) .c7ms .lv2-so .t{white-space:nowrap;color:#FFFFFF}
+html:root[data-lst="1"]:not(#la):not(#lb) .c7ms .lv2-so .n{color:rgba(255,255,255,.9);font-variant-numeric:tabular-nums}
+html:root[data-lst="1"]:not(#la):not(#lb) .c7ms .lv2-so .ch{margin-left:2px;opacity:.85}
+/* (b) — le titre d'une liste sur 2 lignes au plus (la police descend jusqu'à 22 px s'il le faut : lv2Titre2), le crayon reste visible à côté */
+html:root[data-lst="1"]:not(#la):not(#lb) .lv2-ld-nom{white-space:normal!important;overflow:hidden;text-overflow:clip;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;line-clamp:2;overflow-wrap:anywhere}
+html:root[data-lst="1"]:not(#la):not(#lb) .lv2-ld-nom[data-lv2-mes]{display:block!important;-webkit-line-clamp:none!important;line-clamp:none!important}
+/* V — « Partagée » : la pastille en lecture seule (l'ami invité), les avatars des membres, le choix des amis */
+html:root[data-lst="1"]:not(#la):not(#lb) .lv2-pill.lv2-pill-l{cursor:default}
+html:root[data-lst="1"]:not(#la):not(#lb) .lv2-pill.lv2-pill-l::after{display:none}
+html:root[data-lst="1"]:not(#la):not(#lb) .lv2-mb{display:flex;align-items:center;gap:8px;padding:0 16px;margin:-4px 0 14px;min-width:0}
+html:root[data-lst="1"]:not(#la):not(#lb) .lv2-mb-av{display:flex;flex:none}
+html:root[data-lst="1"]:not(#la):not(#lb) .lv2-mb-av>span{width:28px;height:28px;border-radius:999px;display:grid;place-items:center;margin-left:-6px;font:700 12.5px/1 var(--font-body);color:#FFFFFF;background:#3A4A8C;box-shadow:0 0 0 2px var(--lv2-anneau)}
+html:root[data-lst="1"]:not(#la):not(#lb) .lv2-mb-av>span:first-child{margin-left:0}
+html:root[data-lst="1"]:not(#la):not(#lb) .lv2-mb-t{flex:1;min-width:0;font:400 14px/1.35 var(--font-body);color:var(--lv2-t2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+html:root[data-lst="1"]:not(#la):not(#lb) .lv2-mb-plus{position:relative;flex:none;height:32px;padding:0 12px;border:0;border-radius:999px;display:inline-flex;align-items:center;gap:6px;cursor:pointer;font:600 14px/1 var(--font-body);
+  background-image:var(--lv2-pill);background-color:var(--lv2-pill-c);box-shadow:var(--lv2-pill-ombre);color:var(--lv2-t1)}
+html:root[data-lst="1"]:not(#la):not(#lb) .lv2-mb-plus::after{content:"";position:absolute;left:0;right:0;top:-6px;bottom:-6px}
+/* le choix des amis (image validée v2-amis) : une rangée par ami, séparées d'un filet ; la coche ronde ; « Partager avec N amis » en blanc givré (nuit) / bleu nuit (Clair) */
+html:root[data-lst="1"]:not(#la):not(#lb) [data-ms-feuille^="lv2-amis"] .ms-btns{gap:0}
+html:root[data-lst="1"]:not(#la):not(#lb) .lv2-amis-q{display:flex;align-items:center;gap:10px;height:48px;margin:0 0 6px;padding:0 16px;border-radius:16px;background:var(--lv2-tuile);color:var(--lv2-t2)}
+html:root[data-lst="1"]:not(#la):not(#lb) .lv2-amis-q input{flex:1;min-width:0;height:46px;margin:0;padding:0!important;border:0!important;background:transparent!important;box-shadow:none!important;color:var(--lv2-tuile-tx)!important;font:400 16px/1 var(--font-body)}
+html:root[data-lst="1"]:not(#la):not(#lb) .lv2-amis-q input::placeholder{color:var(--lv2-t2)!important;opacity:1}
+html:root[data-lst="1"]:not(#la):not(#lb) .lv2-amis{display:flex;flex-direction:column;margin:0 0 16px;max-height:46vh;overflow-y:auto;-webkit-overflow-scrolling:touch}
+html:root[data-lst="1"]:not(#la):not(#lb) .lv2-ami{position:relative;flex:none;display:flex;align-items:center;gap:14px;width:100%;min-height:60px;box-sizing:border-box;padding:9px 2px;border:0;border-radius:0;background:none;cursor:pointer;text-align:left;
+  color:var(--lv2-t1);font:600 17px/1.2 var(--font-body);box-shadow:inset 0 -1px 0 var(--lv2-sep)}
+html:root[data-lst="1"]:not(#la):not(#lb) .lv2-ami>i{flex:none;width:40px;height:40px;border-radius:999px;display:grid;place-items:center;font:700 17px/1 var(--font-body);font-style:normal;color:#FFFFFF}
+html:root[data-lst="1"]:not(#la):not(#lb) .lv2-ami>span{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--lv2-t1)}
+html:root[data-lst="1"]:not(#la):not(#lb) .lv2-ami .ck{flex:none;width:28px;height:28px;border-radius:999px;display:grid;place-items:center;box-shadow:inset 0 0 0 2px var(--lv2-t2);color:#0F1A3A}
+html:root[data-lst="1"]:not(#la):not(#lb) .lv2-ami.on .ck{background:#FFFFFF;box-shadow:none}
+html:root[data-lst="1"][data-r22="0"]:not([data-theme="dark"]):not(#la):not(#lb) .lv2-ami.on .ck{background:#0F1A3A;color:#FFFFFF}
+html:root[data-lst="1"]:not(#la):not(#lb) .lv2-ami .ck svg{width:18px;height:18px}
+html:root[data-lst="1"]:not(#la):not(#lb) .lv2-amis-vide{margin:0 0 16px;font:400 15px/1.45 var(--font-body);color:var(--lv2-t2)}
+html:root[data-lst="1"]:not(#la):not(#lb) .lv2-amis-ok{display:block;width:100%;height:54px;margin:4px 0 0;border:0;border-radius:999px;cursor:pointer;font:700 17px/1 var(--font-body);
+  background:var(--m-eclat);box-shadow:var(--m-eclat-ombre);color:var(--m-eclat-encre)}
+html:root[data-lst="1"][data-r22="0"]:not([data-theme="dark"]):not(#la):not(#lb) .lv2-amis-ok{background:#0F1A3A;box-shadow:0 8px 20px rgba(15,26,58,.22);color:#FFFFFF}
+html:root[data-lst="1"]:not(#la):not(#lb) .lv2-amis-ok:disabled{background:var(--lv2-tuile);box-shadow:none;color:var(--lv2-t2);cursor:default;opacity:1!important}
+/* C3 (09/12) — « Ajouter des spots » d'une Partagée : la pastille de verre sous la dernière rangée (celle d'« Inviter »), puis la feuille au style du choix des amis :
+   une rangée par spot (vignette, nom, catégorie · métro), le ＋ cerclé qui devient ✓ plein ; « Terminé » ferme. */
+html:root[data-lst="1"]:not(#la):not(#lb) .lv2-aj-pied{display:flex;padding:14px 16px 4px}
+html:root[data-lst="1"]:not(#la):not(#lb) [data-ms-feuille="lv2-ajout"] .ms-btns{gap:0}
+html:root[data-lst="1"]:not(#la):not(#lb) .lv2-aj>i{border-radius:10px;overflow:hidden;background:var(--lv2-tuile);font-size:20px}
+html:root[data-lst="1"]:not(#la):not(#lb) .lv2-aj>i img{display:block;width:100%;height:100%;object-fit:cover}
+html:root[data-lst="1"]:not(#la):not(#lb) .lv2-aj>span{display:flex;flex-direction:column;gap:2px}
+html:root[data-lst="1"]:not(#la):not(#lb) .lv2-aj>span>b{font:600 17px/1.2 var(--font-body);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--lv2-t1)}
+html:root[data-lst="1"]:not(#la):not(#lb) .lv2-aj>span>small{font:400 14px/1.3 var(--font-body);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--lv2-t2)}
+html:root[data-lst="1"]:not(#la):not(#lb) .lv2-aj:not(.on) .ck{color:var(--lv2-t1)}
+html:root[data-lst="1"]:not(#la):not(#lb) .lv2-aj.on{cursor:default}
+/* LV — Livia aux 7 endroits : la bulle de E (.lv2-lv) réutilisée ; l'appel (CTA) en lien sous la bulle ; hors ligne = une carte flottante au-dessus de la barre d'onglets */
+html:root[data-lst="1"]:not(#la):not(#lb) .lv2-lv.lv2-lv-x{margin:14px 0 6px}
+html:root[data-lst="1"]:not(#la):not(#lb) .lv2-lv-col{flex:1;min-width:0;display:flex;flex-direction:column;align-items:flex-start;gap:8px}
+html:root[data-lst="1"]:not(#la):not(#lb) .lv2-lv-col .lv2-bulle{flex:none;align-self:stretch}
+html:root[data-lst="1"]:not(#la):not(#lb) .lv2-lv-cta{position:relative;display:inline-flex;align-items:center;gap:6px;max-width:100%;box-sizing:border-box;min-height:40px;padding:9px 14px 9px 16px;border:0;border-radius:999px;cursor:pointer;text-align:left;
+  font:600 15px/1.25 var(--font-body);background-image:var(--lv2-rond);background-color:var(--lv2-rond-c);box-shadow:var(--lv2-rond-ombre);color:var(--lv2-rond-tx)}/* image validée lv-ouverts : l'appel en verre, comme la barre */
+html:root[data-lst="1"]:not(#la):not(#lb) .lv2-lv-cta svg{flex:none}
+html:root[data-lst="1"]:not(#la):not(#lb) .lv2-lv-cta::after{content:"";position:absolute;left:0;right:0;top:-4px;bottom:-4px}
+html:root[data-lst="1"]:not(#la):not(#lb) .lv2-lv-hl{position:fixed;left:12px;right:12px;bottom:calc(92px + env(safe-area-inset-bottom,0px));z-index:89;max-width:576px;margin:0 auto!important;box-sizing:border-box;padding:10px 12px!important;border-radius:22px;pointer-events:none;
+  background:rgba(15,26,58,.94);box-shadow:inset 0 0 0 1px rgba(255,255,255,.14),0 12px 30px rgba(4,10,40,.45);animation:r32LvIn .22s ease-out both}
+html:root[data-lst="1"]:not(#la):not(#lb) .lv2-lv-hl .lv2-bulle{background:none!important;box-shadow:none!important;padding:4px 2px!important;color:#FFFFFF!important}
+html:root[data-lst="1"]:not(#la):not(#lb) .lv2-lv-hl .lv2-av{margin-top:0}
+</style>
 </head>
 <body>
 <div id="msp-splash" aria-hidden="true">
@@ -7454,7 +7877,7 @@ html:root[data-pq="1"]:has(.pf-sheet-ov[data-pf-sheet="pour-quand"]) .toast-stac
 <script>/* 🔗 QR Code Generator (Kazuhiko Arase, MIT) — minifié. v497 : l'affiche image est retirée, la lib est GARDÉE (décision de Vincent) pour le futur « QR à montrer à table » qui encodera le lien du plan à l'écran. Historique : embarqué pour dessiner le QR du lien de plan sur l'affiche (chantier 5). Expose window.qrcode. Inline = CSP-safe, non transpilé par build.js. */
 var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],f={},c=function(t,r){o=function(t){for(var r=new Array(t),e=0;e<t;e+=1){r[e]=new Array(t);for(var n=0;n<t;n+=1)r[e][n]=null}return r}(i=4*e+17),l(0,0),l(i-7,0),l(0,i-7),s(),h(),v(t,r),e>=7&&d(t),null==a&&(a=p(e,n,u)),w(a,r)},l=function(t,r){for(var e=-1;e<=7;e+=1)if(!(t+e<=-1||i<=t+e))for(var n=-1;n<=7;n+=1)r+n<=-1||i<=r+n||(o[t+e][r+n]=0<=e&&e<=6&&(0==n||6==n)||0<=n&&n<=6&&(0==e||6==e)||2<=e&&e<=4&&2<=n&&n<=4)},h=function(){for(var t=8;t<i-8;t+=1)null==o[t][6]&&(o[t][6]=t%2==0);for(var r=8;r<i-8;r+=1)null==o[6][r]&&(o[6][r]=r%2==0)},s=function(){for(var t=B.getPatternPosition(e),r=0;r<t.length;r+=1)for(var n=0;n<t.length;n+=1){var i=t[r],a=t[n];if(null==o[i][a])for(var u=-2;u<=2;u+=1)for(var f=-2;f<=2;f+=1)o[i+u][a+f]=-2==u||2==u||-2==f||2==f||0==u&&0==f}},d=function(t){for(var r=B.getBCHTypeNumber(e),n=0;n<18;n+=1){var a=!t&&1==(r>>n&1);o[Math.floor(n/3)][n%3+i-8-3]=a}for(n=0;n<18;n+=1){a=!t&&1==(r>>n&1);o[n%3+i-8-3][Math.floor(n/3)]=a}},v=function(t,r){for(var e=n<<3|r,a=B.getBCHTypeInfo(e),u=0;u<15;u+=1){var f=!t&&1==(a>>u&1);u<6?o[u][8]=f:u<8?o[u+1][8]=f:o[i-15+u][8]=f}for(u=0;u<15;u+=1){f=!t&&1==(a>>u&1);u<8?o[8][i-u-1]=f:u<9?o[8][15-u-1+1]=f:o[8][15-u-1]=f}o[i-8][8]=!t},w=function(t,r){for(var e=-1,n=i-1,a=7,u=0,f=B.getMaskFunction(r),c=i-1;c>0;c-=2)for(6==c&&(c-=1);;){for(var g=0;g<2;g+=1)if(null==o[n][c-g]){var l=!1;u<t.length&&(l=1==(t[u]>>>a&1)),f(n,c-g)&&(l=!l),o[n][c-g]=l,-1==(a-=1)&&(u+=1,a=7)}if((n+=e)<0||i<=n){n-=e,e=-e;break}}},p=function(t,r,e){for(var n=A.getRSBlocks(t,r),o=b(),i=0;i<e.length;i+=1){var a=e[i];o.put(a.getMode(),4),o.put(a.getLength(),B.getLengthInBits(a.getMode(),t)),a.write(o)}var u=0;for(i=0;i<n.length;i+=1)u+=n[i].dataCount;if(o.getLengthInBits()>8*u)throw"code length overflow. ("+o.getLengthInBits()+">"+8*u+")";for(o.getLengthInBits()+4<=8*u&&o.put(0,4);o.getLengthInBits()%8!=0;)o.putBit(!1);for(;!(o.getLengthInBits()>=8*u||(o.put(236,8),o.getLengthInBits()>=8*u));)o.put(17,8);return function(t,r){for(var e=0,n=0,o=0,i=new Array(r.length),a=new Array(r.length),u=0;u<r.length;u+=1){var f=r[u].dataCount,c=r[u].totalCount-f;n=Math.max(n,f),o=Math.max(o,c),i[u]=new Array(f);for(var g=0;g<i[u].length;g+=1)i[u][g]=255&t.getBuffer()[g+e];e+=f;var l=B.getErrorCorrectPolynomial(c),h=k(i[u],l.getLength()-1).mod(l);for(a[u]=new Array(l.getLength()-1),g=0;g<a[u].length;g+=1){var s=g+h.getLength()-a[u].length;a[u][g]=s>=0?h.getAt(s):0}}var d=0;for(g=0;g<r.length;g+=1)d+=r[g].totalCount;var v=new Array(d),w=0;for(g=0;g<n;g+=1)for(u=0;u<r.length;u+=1)g<i[u].length&&(v[w]=i[u][g],w+=1);for(g=0;g<o;g+=1)for(u=0;u<r.length;u+=1)g<a[u].length&&(v[w]=a[u][g],w+=1);return v}(o,n)};f.addData=function(t,r){var e=null;switch(r=r||"Byte"){case"Numeric":e=M(t);break;case"Alphanumeric":e=x(t);break;case"Byte":e=m(t);break;case"Kanji":e=L(t);break;default:throw"mode:"+r}u.push(e),a=null},f.isDark=function(t,r){if(t<0||i<=t||r<0||i<=r)throw t+","+r;return o[t][r]},f.getModuleCount=function(){return i},f.make=function(){if(e<1){for(var t=1;t<40;t++){for(var r=A.getRSBlocks(t,n),o=b(),i=0;i<u.length;i++){var a=u[i];o.put(a.getMode(),4),o.put(a.getLength(),B.getLengthInBits(a.getMode(),t)),a.write(o)}var g=0;for(i=0;i<r.length;i++)g+=r[i].dataCount;if(o.getLengthInBits()<=8*g)break}e=t}c(!1,function(){for(var t=0,r=0,e=0;e<8;e+=1){c(!0,e);var n=B.getLostPoint(f);(0==e||t>n)&&(t=n,r=e)}return r}())},f.createTableTag=function(t,r){t=t||2;var e="";e+='<table style="',e+=" border-width: 0px; border-style: none;",e+=" border-collapse: collapse;",e+=" padding: 0px; margin: "+(r=void 0===r?4*t:r)+"px;",e+='">',e+="<tbody>";for(var n=0;n<f.getModuleCount();n+=1){e+="<tr>";for(var o=0;o<f.getModuleCount();o+=1)e+='<td style="',e+=" border-width: 0px; border-style: none;",e+=" border-collapse: collapse;",e+=" padding: 0px; margin: 0px;",e+=" width: "+t+"px;",e+=" height: "+t+"px;",e+=" background-color: ",e+=f.isDark(n,o)?"var(--bg)":"var(--tx)",e+=";",e+='"/>';e+="</tr>"}return e+="</tbody>",e+="</table>"},f.createSvgTag=function(t,r,e,n){var o={};"object"==typeof arguments[0]&&(t=(o=arguments[0]).cellSize,r=o.margin,e=o.alt,n=o.title),t=t||2,r=void 0===r?4*t:r,(e="string"==typeof e?{text:e}:e||{}).text=e.text||null,e.id=e.text?e.id||"qrcode-description":null,(n="string"==typeof n?{text:n}:n||{}).text=n.text||null,n.id=n.text?n.id||"qrcode-title":null;var i,a,u,c,g=f.getModuleCount()*t+2*r,l="";for(c="l"+t+",0 0,"+t+" -"+t+",0 0,-"+t+"z ",l+='<svg version="1.1" xmlns="http://www.w3.org/2000/svg"',l+=o.scalable?"":' width="'+g+'px" height="'+g+'px"',l+=' viewBox="0 0 '+g+" "+g+'" ',l+=' preserveAspectRatio="xMinYMin meet"',l+=n.text||e.text?' role="img" aria-labelledby="'+y([n.id,e.id].join(" ").trim())+'"':"",l+=">",l+=n.text?'<title id="'+y(n.id)+'">'+y(n.text)+"</title>":"",l+=e.text?'<description id="'+y(e.id)+'">'+y(e.text)+"</description>":"",l+='<rect width="100%" height="100%" fill="white" cx="0" cy="0"/>',l+='<path d="',a=0;a<f.getModuleCount();a+=1)for(u=a*t+r,i=0;i<f.getModuleCount();i+=1)f.isDark(a,i)&&(l+="M"+(i*t+r)+","+u+c);return l+='" stroke="transparent" fill="black"/>',l+="</svg>"},f.createDataURL=function(t,r){t=t||2,r=void 0===r?4*t:r;var e=f.getModuleCount()*t+2*r,n=r,o=e-r;return I(e,e,function(r,e){if(n<=r&&r<o&&n<=e&&e<o){var i=Math.floor((r-n)/t),a=Math.floor((e-n)/t);return f.isDark(a,i)?0:1}return 1})},f.createImgTag=function(t,r,e){t=t||2,r=void 0===r?4*t:r;var n=f.getModuleCount()*t+2*r,o="";return o+="<img",o+=' src="',o+=f.createDataURL(t,r),o+='"',o+=' width="',o+=n,o+='"',o+=' height="',o+=n,o+='"',e&&(o+=' alt="',o+=y(e),o+='"'),o+="/>"};var y=function(t){for(var r="",e=0;e<t.length;e+=1){var n=t.charAt(e);switch(n){case"<":r+="&lt;";break;case">":r+="&gt;";break;case"&":r+="&amp;";break;case'"':r+="&quot;";break;default:r+=n}}return r};return f.createASCII=function(t,r){if((t=t||1)<2)return function(t){t=void 0===t?2:t;var r,e,n,o,i,a=1*f.getModuleCount()+2*t,u=t,c=a-t,g={"██":"█","█ ":"▀"," █":"▄","  ":" "},l={"██":"▀","█ ":"▀"," █":" ","  ":" "},h="";for(r=0;r<a;r+=2){for(n=Math.floor((r-u)/1),o=Math.floor((r+1-u)/1),e=0;e<a;e+=1)i="█",u<=e&&e<c&&u<=r&&r<c&&f.isDark(n,Math.floor((e-u)/1))&&(i=" "),u<=e&&e<c&&u<=r+1&&r+1<c&&f.isDark(o,Math.floor((e-u)/1))?i+=" ":i+="█",h+=t<1&&r+1>=c?l[i]:g[i];h+="\n"}return a%2&&t>0?h.substring(0,h.length-a-1)+Array(a+1).join("▀"):h.substring(0,h.length-1)}(r);t-=1,r=void 0===r?2*t:r;var e,n,o,i,a=f.getModuleCount()*t+2*r,u=r,c=a-r,g=Array(t+1).join("██"),l=Array(t+1).join("  "),h="",s="";for(e=0;e<a;e+=1){for(o=Math.floor((e-u)/t),s="",n=0;n<a;n+=1)i=1,u<=n&&n<c&&u<=e&&e<c&&f.isDark(o,Math.floor((n-u)/t))&&(i=0),s+=i?g:l;for(o=0;o<t;o+=1)h+=s+"\n"}return h.substring(0,h.length-1)},f.renderTo2dContext=function(t,r){r=r||2;for(var e=f.getModuleCount(),n=0;n<e;n++)for(var o=0;o<e;o++)t.fillStyle=f.isDark(n,o)?"black":"white",t.fillRect(o*r,n*r,r,r)},f};t.stringToBytes=(t.stringToBytesFuncs={default:function(t){for(var r=[],e=0;e<t.length;e+=1){var n=t.charCodeAt(e);r.push(255&n)}return r}}).default,t.createStringToBytes=function(t,r){var e=function(){for(var e=S(t),n=function(){var t=e.read();if(-1==t)throw"eof";return t},o=0,i={};;){var a=e.read();if(-1==a)break;var u=n(),f=n()<<8|n();i[String.fromCharCode(a<<8|u)]=f,o+=1}if(o!=r)throw o+" != "+r;return i}(),n="?".charCodeAt(0);return function(t){for(var r=[],o=0;o<t.length;o+=1){var i=t.charCodeAt(o);if(i<128)r.push(i);else{var a=e[t.charAt(o)];"number"==typeof a?(255&a)==a?r.push(a):(r.push(a>>>8),r.push(255&a)):r.push(n)}}return r}};var r,e,n,o,i,a=1,u=2,f=4,c=8,g={L:1,M:0,Q:3,H:2},l=0,h=1,s=2,d=3,v=4,w=5,p=6,y=7,B=(r=[[],[6,18],[6,22],[6,26],[6,30],[6,34],[6,22,38],[6,24,42],[6,26,46],[6,28,50],[6,30,54],[6,32,58],[6,34,62],[6,26,46,66],[6,26,48,70],[6,26,50,74],[6,30,54,78],[6,30,56,82],[6,30,58,86],[6,34,62,90],[6,28,50,72,94],[6,26,50,74,98],[6,30,54,78,102],[6,28,54,80,106],[6,32,58,84,110],[6,30,58,86,114],[6,34,62,90,118],[6,26,50,74,98,122],[6,30,54,78,102,126],[6,26,52,78,104,130],[6,30,56,82,108,134],[6,34,60,86,112,138],[6,30,58,86,114,142],[6,34,62,90,118,146],[6,30,54,78,102,126,150],[6,24,50,76,102,128,154],[6,28,54,80,106,132,158],[6,32,58,84,110,136,162],[6,26,54,82,110,138,166],[6,30,58,86,114,142,170]],e=1335,n=7973,i=function(t){for(var r=0;0!=t;)r+=1,t>>>=1;return r},(o={}).getBCHTypeInfo=function(t){for(var r=t<<10;i(r)-i(e)>=0;)r^=e<<i(r)-i(e);return 21522^(t<<10|r)},o.getBCHTypeNumber=function(t){for(var r=t<<12;i(r)-i(n)>=0;)r^=n<<i(r)-i(n);return t<<12|r},o.getPatternPosition=function(t){return r[t-1]},o.getMaskFunction=function(t){switch(t){case l:return function(t,r){return(t+r)%2==0};case h:return function(t,r){return t%2==0};case s:return function(t,r){return r%3==0};case d:return function(t,r){return(t+r)%3==0};case v:return function(t,r){return(Math.floor(t/2)+Math.floor(r/3))%2==0};case w:return function(t,r){return t*r%2+t*r%3==0};case p:return function(t,r){return(t*r%2+t*r%3)%2==0};case y:return function(t,r){return(t*r%3+(t+r)%2)%2==0};default:throw"bad maskPattern:"+t}},o.getErrorCorrectPolynomial=function(t){for(var r=k([1],0),e=0;e<t;e+=1)r=r.multiply(k([1,C.gexp(e)],0));return r},o.getLengthInBits=function(t,r){if(1<=r&&r<10)switch(t){case a:return 10;case u:return 9;case f:case c:return 8;default:throw"mode:"+t}else if(r<27)switch(t){case a:return 12;case u:return 11;case f:return 16;case c:return 10;default:throw"mode:"+t}else{if(!(r<41))throw"type:"+r;switch(t){case a:return 14;case u:return 13;case f:return 16;case c:return 12;default:throw"mode:"+t}}},o.getLostPoint=function(t){for(var r=t.getModuleCount(),e=0,n=0;n<r;n+=1)for(var o=0;o<r;o+=1){for(var i=0,a=t.isDark(n,o),u=-1;u<=1;u+=1)if(!(n+u<0||r<=n+u))for(var f=-1;f<=1;f+=1)o+f<0||r<=o+f||0==u&&0==f||a==t.isDark(n+u,o+f)&&(i+=1);i>5&&(e+=3+i-5)}for(n=0;n<r-1;n+=1)for(o=0;o<r-1;o+=1){var c=0;t.isDark(n,o)&&(c+=1),t.isDark(n+1,o)&&(c+=1),t.isDark(n,o+1)&&(c+=1),t.isDark(n+1,o+1)&&(c+=1),0!=c&&4!=c||(e+=3)}for(n=0;n<r;n+=1)for(o=0;o<r-6;o+=1)t.isDark(n,o)&&!t.isDark(n,o+1)&&t.isDark(n,o+2)&&t.isDark(n,o+3)&&t.isDark(n,o+4)&&!t.isDark(n,o+5)&&t.isDark(n,o+6)&&(e+=40);for(o=0;o<r;o+=1)for(n=0;n<r-6;n+=1)t.isDark(n,o)&&!t.isDark(n+1,o)&&t.isDark(n+2,o)&&t.isDark(n+3,o)&&t.isDark(n+4,o)&&!t.isDark(n+5,o)&&t.isDark(n+6,o)&&(e+=40);var g=0;for(o=0;o<r;o+=1)for(n=0;n<r;n+=1)t.isDark(n,o)&&(g+=1);return e+=Math.abs(100*g/r/r-50)/5*10},o),C=function(){for(var t=new Array(256),r=new Array(256),e=0;e<8;e+=1)t[e]=1<<e;for(e=8;e<256;e+=1)t[e]=t[e-4]^t[e-5]^t[e-6]^t[e-8];for(e=0;e<255;e+=1)r[t[e]]=e;var n={glog:function(t){if(t<1)throw"glog("+t+")";return r[t]},gexp:function(r){for(;r<0;)r+=255;for(;r>=256;)r-=255;return t[r]}};return n}();function k(t,r){if(void 0===t.length)throw t.length+"/"+r;var e=function(){for(var e=0;e<t.length&&0==t[e];)e+=1;for(var n=new Array(t.length-e+r),o=0;o<t.length-e;o+=1)n[o]=t[o+e];return n}(),n={getAt:function(t){return e[t]},getLength:function(){return e.length},multiply:function(t){for(var r=new Array(n.getLength()+t.getLength()-1),e=0;e<n.getLength();e+=1)for(var o=0;o<t.getLength();o+=1)r[e+o]^=C.gexp(C.glog(n.getAt(e))+C.glog(t.getAt(o)));return k(r,0)},mod:function(t){if(n.getLength()-t.getLength()<0)return n;for(var r=C.glog(n.getAt(0))-C.glog(t.getAt(0)),e=new Array(n.getLength()),o=0;o<n.getLength();o+=1)e[o]=n.getAt(o);for(o=0;o<t.getLength();o+=1)e[o]^=C.gexp(C.glog(t.getAt(o))+r);return k(e,0).mod(t)}};return n}var A=function(){var t=[[1,26,19],[1,26,16],[1,26,13],[1,26,9],[1,44,34],[1,44,28],[1,44,22],[1,44,16],[1,70,55],[1,70,44],[2,35,17],[2,35,13],[1,100,80],[2,50,32],[2,50,24],[4,25,9],[1,134,108],[2,67,43],[2,33,15,2,34,16],[2,33,11,2,34,12],[2,86,68],[4,43,27],[4,43,19],[4,43,15],[2,98,78],[4,49,31],[2,32,14,4,33,15],[4,39,13,1,40,14],[2,121,97],[2,60,38,2,61,39],[4,40,18,2,41,19],[4,40,14,2,41,15],[2,146,116],[3,58,36,2,59,37],[4,36,16,4,37,17],[4,36,12,4,37,13],[2,86,68,2,87,69],[4,69,43,1,70,44],[6,43,19,2,44,20],[6,43,15,2,44,16],[4,101,81],[1,80,50,4,81,51],[4,50,22,4,51,23],[3,36,12,8,37,13],[2,116,92,2,117,93],[6,58,36,2,59,37],[4,46,20,6,47,21],[7,42,14,4,43,15],[4,133,107],[8,59,37,1,60,38],[8,44,20,4,45,21],[12,33,11,4,34,12],[3,145,115,1,146,116],[4,64,40,5,65,41],[11,36,16,5,37,17],[11,36,12,5,37,13],[5,109,87,1,110,88],[5,65,41,5,66,42],[5,54,24,7,55,25],[11,36,12,7,37,13],[5,122,98,1,123,99],[7,73,45,3,74,46],[15,43,19,2,44,20],[3,45,15,13,46,16],[1,135,107,5,136,108],[10,74,46,1,75,47],[1,50,22,15,51,23],[2,42,14,17,43,15],[5,150,120,1,151,121],[9,69,43,4,70,44],[17,50,22,1,51,23],[2,42,14,19,43,15],[3,141,113,4,142,114],[3,70,44,11,71,45],[17,47,21,4,48,22],[9,39,13,16,40,14],[3,135,107,5,136,108],[3,67,41,13,68,42],[15,54,24,5,55,25],[15,43,15,10,44,16],[4,144,116,4,145,117],[17,68,42],[17,50,22,6,51,23],[19,46,16,6,47,17],[2,139,111,7,140,112],[17,74,46],[7,54,24,16,55,25],[34,37,13],[4,151,121,5,152,122],[4,75,47,14,76,48],[11,54,24,14,55,25],[16,45,15,14,46,16],[6,147,117,4,148,118],[6,73,45,14,74,46],[11,54,24,16,55,25],[30,46,16,2,47,17],[8,132,106,4,133,107],[8,75,47,13,76,48],[7,54,24,22,55,25],[22,45,15,13,46,16],[10,142,114,2,143,115],[19,74,46,4,75,47],[28,50,22,6,51,23],[33,46,16,4,47,17],[8,152,122,4,153,123],[22,73,45,3,74,46],[8,53,23,26,54,24],[12,45,15,28,46,16],[3,147,117,10,148,118],[3,73,45,23,74,46],[4,54,24,31,55,25],[11,45,15,31,46,16],[7,146,116,7,147,117],[21,73,45,7,74,46],[1,53,23,37,54,24],[19,45,15,26,46,16],[5,145,115,10,146,116],[19,75,47,10,76,48],[15,54,24,25,55,25],[23,45,15,25,46,16],[13,145,115,3,146,116],[2,74,46,29,75,47],[42,54,24,1,55,25],[23,45,15,28,46,16],[17,145,115],[10,74,46,23,75,47],[10,54,24,35,55,25],[19,45,15,35,46,16],[17,145,115,1,146,116],[14,74,46,21,75,47],[29,54,24,19,55,25],[11,45,15,46,46,16],[13,145,115,6,146,116],[14,74,46,23,75,47],[44,54,24,7,55,25],[59,46,16,1,47,17],[12,151,121,7,152,122],[12,75,47,26,76,48],[39,54,24,14,55,25],[22,45,15,41,46,16],[6,151,121,14,152,122],[6,75,47,34,76,48],[46,54,24,10,55,25],[2,45,15,64,46,16],[17,152,122,4,153,123],[29,74,46,14,75,47],[49,54,24,10,55,25],[24,45,15,46,46,16],[4,152,122,18,153,123],[13,74,46,32,75,47],[48,54,24,14,55,25],[42,45,15,32,46,16],[20,147,117,4,148,118],[40,75,47,7,76,48],[43,54,24,22,55,25],[10,45,15,67,46,16],[19,148,118,6,149,119],[18,75,47,31,76,48],[34,54,24,34,55,25],[20,45,15,61,46,16]],r=function(t,r){var e={};return e.totalCount=t,e.dataCount=r,e},e={};return e.getRSBlocks=function(e,n){var o=function(r,e){switch(e){case g.L:return t[4*(r-1)+0];case g.M:return t[4*(r-1)+1];case g.Q:return t[4*(r-1)+2];case g.H:return t[4*(r-1)+3];default:return}}(e,n);if(void 0===o)throw"bad rs block @ typeNumber:"+e+"/errorCorrectionLevel:"+n;for(var i=o.length/3,a=[],u=0;u<i;u+=1)for(var f=o[3*u+0],c=o[3*u+1],l=o[3*u+2],h=0;h<f;h+=1)a.push(r(c,l));return a},e}(),b=function(){var t=[],r=0,e={getBuffer:function(){return t},getAt:function(r){var e=Math.floor(r/8);return 1==(t[e]>>>7-r%8&1)},put:function(t,r){for(var n=0;n<r;n+=1)e.putBit(1==(t>>>r-n-1&1))},getLengthInBits:function(){return r},putBit:function(e){var n=Math.floor(r/8);t.length<=n&&t.push(0),e&&(t[n]|=128>>>r%8),r+=1}};return e},M=function(t){var r=a,e=t,n={getMode:function(){return r},getLength:function(t){return e.length},write:function(t){for(var r=e,n=0;n+2<r.length;)t.put(o(r.substring(n,n+3)),10),n+=3;n<r.length&&(r.length-n==1?t.put(o(r.substring(n,n+1)),4):r.length-n==2&&t.put(o(r.substring(n,n+2)),7))}},o=function(t){for(var r=0,e=0;e<t.length;e+=1)r=10*r+i(t.charAt(e));return r},i=function(t){if("0"<=t&&t<="9")return t.charCodeAt(0)-"0".charCodeAt(0);throw"illegal char :"+t};return n},x=function(t){var r=u,e=t,n={getMode:function(){return r},getLength:function(t){return e.length},write:function(t){for(var r=e,n=0;n+1<r.length;)t.put(45*o(r.charAt(n))+o(r.charAt(n+1)),11),n+=2;n<r.length&&t.put(o(r.charAt(n)),6)}},o=function(t){if("0"<=t&&t<="9")return t.charCodeAt(0)-"0".charCodeAt(0);if("A"<=t&&t<="Z")return t.charCodeAt(0)-"A".charCodeAt(0)+10;switch(t){case" ":return 36;case"$":return 37;case"%":return 38;case"*":return 39;case"+":return 40;case"-":return 41;case".":return 42;case"/":return 43;case":":return 44;default:throw"illegal char :"+t}};return n},m=function(r){var e=f,n=t.stringToBytes(r),o={getMode:function(){return e},getLength:function(t){return n.length},write:function(t){for(var r=0;r<n.length;r+=1)t.put(n[r],8)}};return o},L=function(r){var e=c,n=t.stringToBytesFuncs.SJIS;if(!n)throw"sjis not supported.";!function(){var t=n("友");if(2!=t.length||38726!=(t[0]<<8|t[1]))throw"sjis not supported."}();var o=n(r),i={getMode:function(){return e},getLength:function(t){return~~(o.length/2)},write:function(t){for(var r=o,e=0;e+1<r.length;){var n=(255&r[e])<<8|255&r[e+1];if(33088<=n&&n<=40956)n-=33088;else{if(!(57408<=n&&n<=60351))throw"illegal char at "+(e+1)+"/"+n;n-=49472}n=192*(n>>>8&255)+(255&n),t.put(n,13),e+=2}if(e<r.length)throw"illegal char at "+(e+1)}};return i},D=function(){var t=[],r={writeByte:function(r){t.push(255&r)},writeShort:function(t){r.writeByte(t),r.writeByte(t>>>8)},writeBytes:function(t,e,n){e=e||0,n=n||t.length;for(var o=0;o<n;o+=1)r.writeByte(t[o+e])},writeString:function(t){for(var e=0;e<t.length;e+=1)r.writeByte(t.charCodeAt(e))},toByteArray:function(){return t},toString:function(){var r="";r+="[";for(var e=0;e<t.length;e+=1)e>0&&(r+=","),r+=t[e];return r+="]"}};return r},S=function(t){var r=t,e=0,n=0,o=0,i={read:function(){for(;o<8;){if(e>=r.length){if(0==o)return-1;throw"unexpected end of file./"+o}var t=r.charAt(e);if(e+=1,"="==t)return o=0,-1;t.match(/^\s$/)||(n=n<<6|a(t.charCodeAt(0)),o+=6)}var i=n>>>o-8&255;return o-=8,i}},a=function(t){if(65<=t&&t<=90)return t-65;if(97<=t&&t<=122)return t-97+26;if(48<=t&&t<=57)return t-48+52;if(43==t)return 62;if(47==t)return 63;throw"c:"+t};return i},I=function(t,r,e){for(var n=function(t,r){var e=t,n=r,o=new Array(t*r),i={setPixel:function(t,r,n){o[r*e+t]=n},write:function(t){t.writeString("GIF87a"),t.writeShort(e),t.writeShort(n),t.writeByte(128),t.writeByte(0),t.writeByte(0),t.writeByte(0),t.writeByte(0),t.writeByte(0),t.writeByte(255),t.writeByte(255),t.writeByte(255),t.writeString(","),t.writeShort(0),t.writeShort(0),t.writeShort(e),t.writeShort(n),t.writeByte(0);var r=a(2);t.writeByte(2);for(var o=0;r.length-o>255;)t.writeByte(255),t.writeBytes(r,o,255),o+=255;t.writeByte(r.length-o),t.writeBytes(r,o,r.length-o),t.writeByte(0),t.writeString(";")}},a=function(t){for(var r=1<<t,e=1+(1<<t),n=t+1,i=u(),a=0;a<r;a+=1)i.add(String.fromCharCode(a));i.add(String.fromCharCode(r)),i.add(String.fromCharCode(e));var f,c,g,l=D(),h=(f=l,c=0,g=0,{write:function(t,r){if(t>>>r!=0)throw"length over";for(;c+r>=8;)f.writeByte(255&(t<<c|g)),r-=8-c,t>>>=8-c,g=0,c=0;g|=t<<c,c+=r},flush:function(){c>0&&f.writeByte(g)}});h.write(r,n);var s=0,d=String.fromCharCode(o[s]);for(s+=1;s<o.length;){var v=String.fromCharCode(o[s]);s+=1,i.contains(d+v)?d+=v:(h.write(i.indexOf(d),n),i.size()<4095&&(i.size()==1<<n&&(n+=1),i.add(d+v)),d=v)}return h.write(i.indexOf(d),n),h.write(e,n),h.flush(),l.toByteArray()},u=function(){var t={},r=0,e={add:function(n){if(e.contains(n))throw"dup key:"+n;t[n]=r,r+=1},size:function(){return r},indexOf:function(r){return t[r]},contains:function(r){return void 0!==t[r]}};return e};return i}(t,r),o=0;o<r;o+=1)for(var i=0;i<t;i+=1)n.setPixel(i,o,e(i,o));var a=D();n.write(a);for(var u=function(){var t=0,r=0,e=0,n="",o={},i=function(t){n+=String.fromCharCode(a(63&t))},a=function(t){if(t<0);else{if(t<26)return 65+t;if(t<52)return t-26+97;if(t<62)return t-52+48;if(62==t)return 43;if(63==t)return 47}throw"n:"+t};return o.writeByte=function(n){for(t=t<<8|255&n,r+=8,e+=1;r>=6;)i(t>>>r-6),r-=6},o.flush=function(){if(r>0&&(i(t<<6-r),t=0,r=0),e%3!=0)for(var o=3-e%3,a=0;a<o;a+=1)n+="="},o.toString=function(){return n},o}(),f=a.toByteArray(),c=0;c<f.length;c+=1)u.writeByte(f[c]);return u.flush(),"data:image/gif;base64,"+u};return t}();qrcode.stringToBytesFuncs["UTF-8"]=function(t){return function(t){for(var r=[],e=0;e<t.length;e++){var n=t.charCodeAt(e);n<128?r.push(n):n<2048?r.push(192|n>>6,128|63&n):n<55296||n>=57344?r.push(224|n>>12,128|n>>6&63,128|63&n):(e++,n=65536+((1023&n)<<10|1023&t.charCodeAt(e)),r.push(240|n>>18,128|n>>12&63,128|n>>6&63,128|63&n))}return r}(t)},function(t){"function"==typeof define&&define.amd?define([],t):"object"==typeof exports?module.exports=t():("undefined"!=typeof window?window:this).qrcode=t()}(function(){return qrcode});
 </script>
-<script src="app.js?v=b961f288" defer></script>
+<script src="app.js?v=9fb56c96" defer></script>
 
 <script>
 // 🔄 SW + mise à jour in-app : le SW fait déjà skipWaiting+claim, donc quand une nouvelle
